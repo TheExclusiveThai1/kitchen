@@ -76,7 +76,7 @@
             position: absolute;
             top: 44px;
             left: 0;
-            min-width: 240px;
+            min-width: 280px;
             background: #ffffff;
             border: 2px solid #2c3e50;
             border-radius: 8px;
@@ -89,6 +89,21 @@
         .hamburger-dropdown.open {
             display: flex;
         }
+        .drawer-host-badge {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #ecf0f1;
+            color: #2c3e50;
+            border: 1px solid #bdc3c7;
+            text-align: center;
+        }
+        .drawer-host-badge.is-host {
+            background: #e8f8f5;
+            color: #1e8449;
+            border-color: #27ae60;
+        }
         .drawer-option-btn {
             width: 100%;
             padding: 10px 12px;
@@ -99,10 +114,18 @@
             font-family: 'Calibri', Arial, sans-serif;
             text-align: left;
             white-space: nowrap;
-            transition: filter 0.12s;
+            transition: filter 0.12s, opacity 0.12s;
         }
         .drawer-option-btn:hover {
             filter: brightness(0.95);
+        }
+        .drawer-option-btn.remote-locked {
+            opacity: 0.72;
+        }
+        .drawer-menu-mgr-btn {
+            background: #16a085;
+            color: #fff;
+            border: 1px solid #1abc9c;
         }
         .drawer-divider {
             border: 0;
@@ -128,6 +151,8 @@
             background: #1a252f;
         }
 
+        .host-toggle-btn { background: #1f618d; color: #fff; border: 1px solid #5dade2; }
+        .host-toggle-btn.active-host { background: #1e8449; color: #fff; border: 1px solid #58d68d; }
         .pass-toggle-btn { background: #34495e; color: #f1c40f; border: 1px solid #f1c40f; }
         .printer-toggle-btn { background: #27ae60; color: white; border: 1px solid #2ecc71; }
         .printer-toggle-btn.off { background: #c0392b; border-color: #e74c3c; color: #fff; }
@@ -308,7 +333,7 @@
         .opt-box { background: white; padding: 12px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; flex-shrink: 0; }
         .opt-title { font-size: 15px; font-weight: bold; color: #2c3e50; margin-bottom: 8px; }
         .opt-grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .opt-grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .opt-grid-1col { display: grid; grid-template-columns: 1fr; gap: 10px; }
         .opt-btn { background: #ecf0f1; border: 2px solid #bdc3c7; border-radius: 5px; font-weight: bold; cursor: pointer; text-align: center; font-size: 15px; color: #2c3e50; padding: 14px 8px; min-height: 52px; display: flex; align-items: center; justify-content: center; position: relative; font-family: 'Calibri', Arial, sans-serif; }
         .opt-btn:hover { background: #d5dbdb; }
         .opt-btn.selected { background: #e67e22; color: white; border-color: #d35400; }
@@ -325,7 +350,7 @@
             font-weight: bold;
         }
 
-        .btn-no-opt { background: #e74c3c; color: white; border-color: #c0392b; font-size: 15px; padding: 14px 8px; min-height: 52px; }
+        .btn-no-opt { background: #e74c3c; color: white; border-color: #c0392b; font-size: 15px; padding: 14px 8px; min-height: 52px; width: 100%; }
         .btn-no-opt:hover { background: #c0392b; }
 
         .col-cart { flex: 1.2; background: white; padding: 12px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
@@ -402,6 +427,39 @@
         .btn-modal-action { background: #34495e; color: white; border: none; padding: 12px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif; font-size: 15px; }
         .btn-modal-close { background: #e74c3c; color: white; border: none; padding: 12px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif; font-size: 15px; }
 
+        /* Menu & Options Manager Styles */
+        .mgr-tab-bar { display: flex; gap: 8px; }
+        .mgr-tab-btn { flex: 1; padding: 9px 12px; border: none; border-radius: 5px; font-size: 14px; font-weight: bold; cursor: pointer; background: #ecf0f1; color: #2c3e50; font-family: 'Calibri', Arial, sans-serif; }
+        .mgr-tab-btn.active { background: #16a085; color: #fff; }
+        .mgr-card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            padding: 8px 10px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mgr-input {
+            padding: 7px 9px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: 'Calibri', Arial, sans-serif;
+        }
+        .mgr-btn-sm {
+            padding: 6px 9px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Calibri', Arial, sans-serif;
+            white-space: nowrap;
+        }
+
         .no-opt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
         .no-opt-item { background: #fdfefe; border: 1px solid #bdc3c7; padding: 10px; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer; text-align: center; position: relative; }
         .no-opt-item.selected { background: #e74c3c; color: white; border-color: #c0392b; }
@@ -467,6 +525,9 @@
         <div class="header-left" id="hamburger-menu-wrapper">
             <button class="menu-toggle-btn" id="hamburger-btn" onclick="toggleHamburgerMenu(event)" title="Menu & Settings">☰</button>
             <div class="hamburger-dropdown" id="hamburger-dropdown" onclick="event.stopPropagation()">
+                <div class="drawer-host-badge" id="drawer-host-status">🔄 Checking Master Laptop...</div>
+                <button class="drawer-option-btn host-toggle-btn" id="host-toggle-btn" onclick="toggleLaptopMasterHost()">💻 Set This Laptop as Master</button>
+                <button class="drawer-option-btn drawer-menu-mgr-btn" id="menu-mgr-btn" onclick="handleDrawerMenuManager()">🍽️ Add / Edit Menu &amp; Options</button>
                 <button class="drawer-option-btn pass-toggle-btn" id="pass-toggle-btn" onclick="handleDrawerPassProtect()">⚙️ Pass Protect: ON</button>
                 <button class="drawer-option-btn service-toggle-btn" id="service-toggle-btn" onclick="handleDrawerServiceCharge()" title="เปิด/ปิด และตั้งค่า Service Charge">🛎️ Service: OFF</button>
                 <button class="drawer-option-btn discount-toggle-btn" id="discount-toggle-btn" onclick="handleDrawerDiscount()" title="เปิด/ปิด และตั้งค่า Discount">🏷️ Discount: OFF</button>
@@ -569,6 +630,175 @@
                             <span style="color: #c0392b; font-size: 16px;">$<span id="daily-total-amount">0</span></span>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6-Digit Emergency / Remote Override PIN Modal -->
+    <div class="modal-overlay" id="pin6-modal">
+        <div class="modal-content" style="width: 370px;">
+            <div class="modal-header">
+                <span>🔐 6-Digit Override Code</span>
+                <button class="close-modal" onclick="closePin6Modal()">✕</button>
+            </div>
+            <div style="font-size: 13px; color: #555; line-height: 1.35;">
+                เครื่องนี้ไม่ใช่เครื่องหลัก (Laptop) ครับ กรุณาใส่ <b>รหัส 6 ตัว</b> เพื่อปลดล็อกแก้ไขเมนู ตัวเลือก และราคา (รหัสตั้งต้น: <code>898989</code>)
+            </div>
+            <input type="password" id="pin6-input" maxlength="6" inputmode="numeric" placeholder="• • • • • •" onkeydown="if(event.key==='Enter') verifyPin6Code();" style="width: 100%; padding: 12px; border: 2px solid #16a085; border-radius: 6px; font-size: 24px; font-weight: bold; text-align: center; letter-spacing: 8px; font-family: 'Calibri', Arial, sans-serif;">
+            <div class="numpad-container">
+                <button class="numpad-btn" onclick="pressPin6Numpad('7')">7</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('8')">8</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('9')">9</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('4')">4</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('5')">5</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('6')">6</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('1')">1</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('2')">2</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('3')">3</button>
+                <button class="numpad-btn" style="background: #fadbd8; color: #c0392b;" onclick="pressPin6Numpad('C')">C</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('0')">0</button>
+                <button class="numpad-btn" onclick="pressPin6Numpad('DEL')">⌫</button>
+            </div>
+            <button class="btn-modal-action" style="background: #16a085; padding: 12px; font-size: 16px;" onclick="verifyPin6Code()">🔓 Unlock Manager</button>
+        </div>
+    </div>
+
+    <!-- Menu & Options Manager Modal -->
+    <div class="modal-overlay" id="menu-manager-modal">
+        <div class="modal-content" style="width: 760px; max-width: 96vw;">
+            <div class="modal-header">
+                <span>🍽️ Menu, Options &amp; Price Manager</span>
+                <button class="close-modal" onclick="closeMenuManagerModal()">✕</button>
+            </div>
+
+            <div class="mgr-tab-bar">
+                <button class="mgr-tab-btn active" id="mgr-tab-menus" onclick="switchManagerTab('menus')">📋 จัดการเมนู &amp; ราคา (ซ่อน/เพิ่ม/แก้)</button>
+                <button class="mgr-tab-btn" id="mgr-tab-options" onclick="switchManagerTab('options')">🎛️ จัดการปุ่มตัวเลือกทั้งหมด (Meat / Extra / No / Side / Sauce)</button>
+            </div>
+
+            <!-- TAB 1: MENUS -->
+            <div id="mgr-panel-menus" style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #eaf2f8; padding: 10px; border-radius: 6px; border: 1px solid #2980b9;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px;">
+                        <label style="font-weight: bold; font-size: 14px; white-space: nowrap;">หมวดหมู่:</label>
+                        <select id="mgr-category-select" onchange="renderMenuManagerList()" class="mgr-input" style="flex: 1; font-weight: bold;">
+                            <option value="lunch">1. Lunch Special</option>
+                            <option value="dinner">2. Dinner</option>
+                            <option value="entree">3. Entree</option>
+                            <option value="main">4. Main</option>
+                            <option value="chef">5. Chef Recommended</option>
+                            <option value="burger">6. Burger</option>
+                            <option value="pizza">7. Pizza</option>
+                            <option value="sunday">8. Sunday Special</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="mgr-btn-sm" style="background: #8e44ad; color: #fff;" onclick="openChangePin6Modal()">🔑 เปลี่ยนรหัส 6 ตัว</button>
+                        <button class="mgr-btn-sm" style="background: #c0392b; color: #fff;" onclick="resetAllMenusToDefault()">↩️ รีเซ็ตเมนูเริ่มต้น</button>
+                    </div>
+                </div>
+
+                <!-- Add New Menu Form -->
+                <div style="background: #e8f8f5; border: 1px solid #1abc9c; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="font-weight: bold; font-size: 14px; color: #117a65;">➕ เพิ่มเมนูใหม่ลงในหมวดที่เลือก</div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr 1.3fr auto; gap: 8px; align-items: center;">
+                        <input type="text" id="mgr-new-name" placeholder="ชื่อเมนูใหม่ (เช่น Pad Kra Pao)" class="mgr-input">
+                        <input type="number" step="0.5" min="0" id="mgr-new-price" placeholder="ราคา ($)" class="mgr-input" style="text-align: right;">
+                        <input type="text" id="mgr-new-section" list="mgr-section-suggestions" placeholder="หัวข้อย่อย (เช่น WOK FRIED)" class="mgr-input">
+                        <datalist id="mgr-section-suggestions">
+                            <option value="WOK FRIED">
+                            <option value="NOODLE">
+                            <option value="CURRY">
+                            <option value="ENTREE">
+                            <option value="MAIN">
+                            <option value="CHEF RECOMMENDED">
+                            <option value="BURGER">
+                            <option value="PIZZA">
+                            <option value="SUNDAY SPECIAL">
+                            <option value="MELBOURNE CUP SPECIAL">
+                        </datalist>
+                        <button class="mgr-btn-sm" style="background: #27ae60; color: #fff; padding: 8px 12px;" onclick="addMenuItemFromManager()">+ เพิ่มเมนู</button>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2c3e50;">
+                        <span>รูปแบบตัวเลือก:</span>
+                        <select id="mgr-new-type" class="mgr-input" style="padding: 5px 8px; font-size: 13px;">
+                            <option value="standard">Meat + Extra + No (Lunch/Dinner/Chef)</option>
+                            <option value="direct">Direct + Extra + No (Entree/Pizza/Melbourne)</option>
+                            <option value="main">Cook + Side + Sauce + Extra + No (Main)</option>
+                            <option value="burger">Burger Extra + No (Burger)</option>
+                            <option value="ken_pizza">Ken Pizza Fixed Ingredients</option>
+                            <option value="sunday">Sunday Rump Steak Counter</option>
+                            <option value="bulk">Bulk Custom Price</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Existing Menu Items List -->
+                <div style="font-weight: bold; font-size: 14px; color: #2c3e50;">📋 รายการเมนูในหมวดนี้ (แก้ชื่อ/ราคา/ซ่อน/ลบ ได้ทันที)</div>
+                <div id="mgr-items-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; padding-right: 2px;"></div>
+            </div>
+
+            <!-- TAB 2: ALL OPTIONS -->
+            <div id="mgr-panel-options" style="display: none; flex-direction: column; gap: 10px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #fef9e7; padding: 10px; border-radius: 6px; border: 1px solid #f39c12;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;">
+                        <label style="font-weight: bold; font-size: 14px; white-space: nowrap;">กลุ่มตัวเลือก:</label>
+                        <select id="mgr-opt-group-select" onchange="renderOptionsManagerList()" class="mgr-input" style="flex: 1; font-weight: bold;">
+                            <option value="meats">🥩 Choose Meat (Meat options)</option>
+                            <option value="extras">➕ Choose Extra (Lunch/Dinner/Chef/Main/Sunday)</option>
+                            <option value="burgerExtras">🍔 Burger Extra</option>
+                            <option value="entreeExtras">🥣 Entree Extra Sauce</option>
+                            <option value="containers">📦 Entree Container</option>
+                            <option value="cooks">🔥 How to Cook (Main &amp; Sunday)</option>
+                            <option value="sides">🥗 Side (Main &amp; Sunday)</option>
+                            <option value="sauces">🥣 Sauce List (Main &amp; Sunday Popup)</option>
+                            <option value="noIngredients">🚫 No Ingredients - Vegetables</option>
+                            <option value="noSeparated">🍳 No Ingredients - Separated</option>
+                        </select>
+                    </div>
+                    <button class="mgr-btn-sm" style="background: #c0392b; color: #fff;" onclick="resetAllOptionsToDefault()">↩️ รีเซ็ตตัวเลือกเริ่มต้น</button>
+                </div>
+
+                <!-- Add New Option Form -->
+                <div style="background: #f4ecf7; border: 1px solid #8e44ad; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="font-weight: bold; font-size: 14px; color: #6c3483;">➕ เพิ่มปุ่มตัวเลือกใหม่ลงในกลุ่มที่เลือก</div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; align-items: center;">
+                        <input type="text" id="mgr-opt-new-name" placeholder="ชื่อตัวเลือกใหม่ (เช่น Extra Cheese / No Garlic)" class="mgr-input">
+                        <input type="number" step="0.5" min="0" id="mgr-opt-new-price" placeholder="ราคาเพิ่ม ($)" class="mgr-input" style="text-align: right;">
+                        <button class="mgr-btn-sm" style="background: #8e44ad; color: #fff; padding: 8px 12px;" onclick="addOptionItemFromManager()">+ เพิ่มตัวเลือก</button>
+                    </div>
+                    <div style="font-size: 12px; color: #555;">
+                        * สำหรับกลุ่ม <b>No Ingredients</b> หรือ <b>How to Cook</b> สามารถใส่ราคาเพิ่มเป็น <code>0</code> ได้เลยครับ
+                    </div>
+                </div>
+
+                <!-- Existing Options List -->
+                <div style="font-weight: bold; font-size: 14px; color: #2c3e50;">🎛️ รายการปุ่มตัวเลือกในกลุ่มนี้ (แก้ชื่อ/ราคา/ซ่อน/ลบ ได้ทันที)</div>
+                <div id="mgr-options-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; padding-right: 2px;"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-modal-close" onclick="closeMenuManagerModal()">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change 6-Digit Code Modal -->
+    <div class="modal-overlay" id="change-pin6-modal">
+        <div class="modal-content" style="width: 370px;">
+            <div class="modal-header">
+                <span>🔑 เปลี่ยนรหัส 6 ตัว (Override PIN)</span>
+                <button class="close-modal" onclick="closeChangePin6Modal()">✕</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <label style="font-size: 13px; font-weight: bold;">รหัส 6 ตัวปัจจุบัน:</label>
+                <input type="password" id="pin6-old-input" maxlength="6" inputmode="numeric" class="mgr-input" style="font-size: 16px;">
+                <label style="font-size: 13px; font-weight: bold;">รหัส 6 ตัวใหม่ (ตัวเลข 6 หลัก):</label>
+                <input type="password" id="pin6-new-input" maxlength="6" inputmode="numeric" class="mgr-input" style="font-size: 16px;">
+                <div class="modal-actions">
+                    <button class="btn-modal-action" style="background: #8e44ad;" onclick="saveNewPin6Code()">บันทึกรหัสใหม่</button>
+                    <button class="btn-modal-close" onclick="closeChangePin6Modal()">ยกเลิก</button>
                 </div>
             </div>
         </div>
@@ -951,27 +1181,9 @@
                 <button class="close-modal" onclick="closeNoOptModal()">✕</button>
             </div>
             <div class="no-opt-section-title">🥦 Vegetables Options</div>
-            <div class="no-opt-grid">
-                <div class="no-opt-item" onclick="toggleNoIngredient('Onion', this)">Onion</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Capsicum', this)">Capsicum</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Green bean', this)">Green bean</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Mushroom', this)">Mushroom</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Carrot', this)">Carrot</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Zucchini', this)">Zucchini</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Broccoli', this)">Broccoli</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Shallot', this)">Shallot</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Bean sprout', this)">Bean sprout</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Bok choy', this)">Bok choy</div>
-            </div>
+            <div class="no-opt-grid" id="no-veg-grid"></div>
             <div class="no-opt-section-title">🍳 Separated Options</div>
-            <div class="no-opt-grid">
-                <div class="no-opt-item" onclick="toggleNoIngredient('Egg', this)">Egg</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Salad', this)">Salad</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Pickled cucumber', this)">Pickled cucumber</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Cheese', this)">Cheese</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Tomato', this)">Tomato</div>
-                <div class="no-opt-item" onclick="toggleNoIngredient('Red onion', this)">Red onion</div>
-            </div>
+            <div class="no-opt-grid" id="no-sep-grid"></div>
             <div class="modal-actions">
                 <button class="btn-modal-action" onclick="applyNoIngredients()">Apply Exclusion</button>
             </div>
@@ -983,148 +1195,831 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <script>
-        const menuData = {
-            lunch: `
-                <div class="sub-header">🔥 WOK FRIED</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Chilli Basil', 15, 'standard', this)"><div class="item-title">Chilli Basil</div></div>
-                    <div class="item-card" onclick="selectMenu('Cashewnut', 15, 'standard', this)"><div class="item-title">Cashewnut</div></div>
-                    <div class="item-card" onclick="selectMenu('Oyster Sauce', 15, 'standard', this)"><div class="item-title">Oyster Sauce</div></div>
-                    <div class="item-card" onclick="selectMenu('Garlic & Pepper', 15, 'standard', this)"><div class="item-title">Garlic &amp; Pepper</div></div>
-                    <div class="item-card" onclick="selectMenu('Peanut Sauce', 15, 'standard', this)"><div class="item-title">Peanut Sauce</div></div>
-                    <div class="item-card" onclick="selectMenu('Sweet & Sour', 15, 'standard', this)"><div class="item-title">Sweet &amp; Sour</div></div>
-                    <div class="item-card" onclick="selectMenu('Thai Fried Rice', 15, 'standard', this)"><div class="item-title">Thai Fried Rice</div></div>
-                    <div class="item-card" onclick="selectMenu('Tom Yum Fried Rice', 15, 'standard', this)"><div class="item-title">Tom Yum Fried Rice</div></div>
-                    <div class="item-card" onclick="selectMenu('Chilli Basil Fried Rice', 15, 'standard', this)"><div class="item-title">Basil Fried Rice</div></div>
-                </div>
-                <div class="sub-header">🍜 NOODLE</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Pad Thai', 15, 'standard', this)"><div class="item-title">Pad Thai</div></div>
-                    <div class="item-card" onclick="selectMenu('Pad See Ew', 15, 'standard', this)"><div class="item-title">Pad See Ew</div></div>
-                    <div class="item-card" onclick="selectMenu('Pad Kee Mao', 15, 'standard', this)"><div class="item-title">Pad Kee Mao</div></div>
-                    <div class="item-card" onclick="selectMenu('Tom Yum Noodle Soup', 15, 'standard', this)"><div class="item-title">Tom Yum Noodle</div></div>
-                </div>
-                <div class="sub-header">🍛 CURRY</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Red Curry', 15, 'standard', this)"><div class="item-title">Red Curry</div></div>
-                    <div class="item-card" onclick="selectMenu('Green Curry', 15, 'standard', this)"><div class="item-title">Green Curry</div></div>
-                    <div class="item-card" onclick="selectMenu('Pa Nang Curry', 15, 'standard', this)"><div class="item-title">Pa Nang Curry</div></div>
-                </div>
-            `,
-            dinner: `
-                <div class="sub-header">🔥 WOK FRIED</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Chilli Basil', 21, 'standard', this)"><div class="item-title">Chilli Basil</div></div>
-                    <div class="item-card" onclick="selectMenu('Cashewnut', 21, 'standard', this)"><div class="item-title">Cashewnut</div></div>
-                    <div class="item-card" onclick="selectMenu('Oyster Sauce', 21, 'standard', this)"><div class="item-title">Oyster Sauce</div></div>
-                    <div class="item-card" onclick="selectMenu('Garlic & Pepper', 21, 'standard', this)"><div class="item-title">Garlic &amp; Pepper</div></div>
-                    <div class="item-card" onclick="selectMenu('Peanut Sauce', 21, 'standard', this)"><div class="item-title">Peanut Sauce</div></div>
-                    <div class="item-card" onclick="selectMenu('Sweet & Sour', 21, 'standard', this)"><div class="item-title">Sweet &amp; Sour</div></div>
-                    <div class="item-card" onclick="selectMenu('Thai Fried Rice', 21, 'standard', this)"><div class="item-title">Thai Fried Rice</div></div>
-                    <div class="item-card" onclick="selectMenu('Tom Yum Fried Rice', 21, 'standard', this)"><div class="item-title">Tom Yum Fried Rice</div></div>
-                    <div class="item-card" onclick="selectMenu('Chilli Basil Fried Rice', 21, 'standard', this)"><div class="item-title">Basil Fried Rice</div></div>
-                </div>
-                <div class="sub-header">🍜 NOODLE</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Pad Thai', 21, 'standard', this)"><div class="item-title">Pad Thai</div></div>
-                    <div class="item-card" onclick="selectMenu('Pad See Ew', 21, 'standard', this)"><div class="item-title">Pad See Ew</div></div>
-                    <div class="item-card" onclick="selectMenu('Pad Kee Mao', 21, 'standard', this)"><div class="item-title">Pad Kee Mao</div></div>
-                    <div class="item-card" onclick="selectMenu('Tom Yum Noodle Soup', 21, 'standard', this)"><div class="item-title">Tom Yum Noodle</div></div>
-                </div>
-                <div class="sub-header">🍛 CURRY</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Red Curry', 21, 'standard', this)"><div class="item-title">Red Curry</div></div>
-                    <div class="item-card" onclick="selectMenu('Green Curry', 21, 'standard', this)"><div class="item-title">Green Curry</div></div>
-                    <div class="item-card" onclick="selectMenu('Pa Nang Curry', 21, 'standard', this)"><div class="item-title">Pa Nang Curry</div></div>
-                </div>
-            `,
-            entree: `
-                <div class="sub-header">🍤 ENTREE</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Prawn Cracker', 9, 'direct', this)"><div class="item-title">Prawn Cracker</div></div>
-                    <div class="item-card" onclick="selectMenu('Spring Roll Veggie (4Pcs)', 12, 'direct', this)"><div class="item-title">Spring Roll (4Pcs)</div></div>
-                    <div class="item-card" onclick="selectMenu('Fish Cake (4Pcs)', 12, 'direct', this)"><div class="item-title">Fish Cake (4Pcs)</div></div>
-                    <div class="item-card" onclick="selectMenu('Onion Ring', 13, 'direct', this)"><div class="item-title">Onion Ring</div></div>
-                    <div class="item-card" onclick="selectMenu('Chicken Wings (4Pcs)', 15, 'direct', this)"><div class="item-title">Chicken Wings (4Pcs)</div></div>
-                    <div class="item-card" onclick="selectMenu('Chicken Dim Sim (4Pcs)', 15, 'direct', this)"><div class="item-title">Dim Sim (4Pcs)</div></div>
-                    <div class="item-card" onclick="selectMenu('Prawns Har Gow (6Pcs)', 15, 'direct', this)"><div class="item-title">Prawns Har Gow (6Pcs)</div></div>
-                    <div class="item-card" onclick="selectMenu('Chips', 13, 'direct', this)"><div class="item-title">Chips</div></div>
-                    <div class="item-card" onclick="selectMenu('Wedges', 14, 'direct', this)"><div class="item-title">Wedges</div></div>
-                    <div class="item-card" onclick="selectMenu('Bowl of Sweet Potato', 14, 'direct', this)"><div class="item-title">Sweet Potato</div></div>
-                    <div class="item-card" onclick="selectMenu('Satay', 16, 'direct', this)"><div class="item-title">Satay</div></div>
-                    <div class="item-card" onclick="selectMenu('Calamari Ring (5Pcs)', 15, 'direct', this)"><div class="item-title">Calamari Ring (5Pcs)</div></div>
-                    <div class="item-card" onclick="selectMenu('Chicken Nuggets', 14, 'direct', this)"><div class="item-title">Chicken Nuggets</div></div>
-                </div>
-            `,
-            main: `
-                <div class="sub-header">🥩 MAIN</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Rump Steak', 27, 'main', this)"><div class="item-title">Rump Steak</div></div>
-                    <div class="item-card" onclick="selectMenu('T-Bone Steak', 30, 'main', this)"><div class="item-title">T-Bone Steak</div></div>
-                    <div class="item-card" onclick="selectMenu('Chicken Schnitzel', 23, 'main', this)"><div class="item-title">Chicken Schnitzel</div></div>
-                    <div class="item-card" onclick="selectMenu('Chicken Parmigiana', 25, 'main', this)"><div class="item-title">Chicken Parmigiana</div></div>
-                    <div class="item-card" onclick="selectMenu('Fish and Chips', 22, 'main', this)"><div class="item-title">Fish and Chips</div></div>
-                    <div class="item-card" onclick="selectMenu('Lamb Cutlets', 35, 'main', this)"><div class="item-title">Lamb Cutlets</div></div>
-                </div>
-            `,
-            chef: `
-                <div class="sub-header">⭐ CHEF RECOMMENDED</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Crispy Salt & Pepper Tofu', 15, 'standard', this)"><div class="item-title">Salt &amp; Pepper Tofu</div></div>
-                    <div class="item-card" onclick="selectMenu('Fried Chicken Salad', 23, 'standard', this)"><div class="item-title">Fried Chicken Salad</div></div>
-                    <div class="item-card" onclick="selectMenu('Teriyaki Chicken', 23, 'standard', this)"><div class="item-title">Teriyaki Chicken</div></div>
-                    <div class="item-card" onclick="selectMenu('Broccoli King Prawns', 25, 'standard', this)"><div class="item-title">Broccoli King Prawns</div></div>
-                    <div class="item-card" onclick="selectMenu('Pork Belly Basil', 25, 'standard', this)"><div class="item-title">Pork Belly Basil</div></div>
-                    <div class="item-card" onclick="selectMenu('Pork Belly Chinese Broccoli', 25, 'standard', this)"><div class="item-title">Pork Belly Ch. Broccoli</div></div>
-                    <div class="item-card" onclick="selectMenu('Tom Yum Soup', 21, 'standard', this)"><div class="item-title">Tom Yum Soup</div></div>
-                </div>
-            `,
-            burger: `
-                <div class="sub-header">🍔 BURGER</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Classic Beef Burger', 20, 'burger', this)"><div class="item-title">Classic Beef Burger</div></div>
-                    <div class="item-card" onclick="selectMenu('Hungry Burger', 25, 'burger', this)"><div class="item-title">Hungry Burger</div></div>
-                    <div class="item-card" onclick="selectMenu('Southern Fried Chicken Burger', 23, 'burger', this)"><div class="item-title">Southern Fried Chicken</div></div>
-                    <div class="item-card" onclick="selectMenu('Chicken Schnitzel Burger', 23, 'burger', this)"><div class="item-title">Chicken Schnitzel Burger</div></div>
-                    <div class="item-card" onclick="selectMenu('Teriyaki Chicken Burger', 23, 'burger', this)"><div class="item-title">Teriyaki Chicken Burger</div></div>
-                    <div class="item-card" onclick="selectMenu('Pulled Pork Burger', 23, 'burger', this)"><div class="item-title">Pulled Pork Burger</div></div>
-                </div>
-            `,
-            pizza: `
-                <div class="sub-header">🍕 PIZZA</div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Margherita', 22, 'direct', this)"><div class="item-title">Margherita</div></div>
-                    <div class="item-card" onclick="selectMenu('Pepperoni', 22, 'direct', this)"><div class="item-title">Pepperoni</div></div>
-                    <div class="item-card" onclick="selectMenu('Garlic and Cheese', 22, 'direct', this)"><div class="item-title">Garlic and Cheese</div></div>
-                    <div class="item-card" onclick="selectMenu('Hawaiian', 22, 'direct', this)"><div class="item-title">Hawaiian</div></div>
-                    <div class="item-card" onclick="selectMenu('Meat Lovers', 25, 'direct', this)"><div class="item-title">Meat Lovers</div></div>
-                    <div class="item-card" onclick="selectMenu('Chicken Supreme', 25, 'direct', this)"><div class="item-title">Chicken Supreme</div></div>
-                    <div class="item-card" onclick="selectMenu('Ken Pizza', 25, 'ken_pizza', this)" style="background: #fef9e7; border-color: #f39c12;"><div class="item-title" style="color: #d35400;">⭐ Ken Pizza</div></div>
-                </div>
-            `,
-            sunday: `
-                <div class="sub-header">🥩 SUNDAY SPECIAL</div>
-                <div class="item-grid">
-                    <div class="item-card sunday-rump-card" onclick="selectMenu('Rump steak', 7, 'sunday', this)">
-                        <div class="item-title" style="color: #1e8449; font-size: 17px;">🥩 Rump steak</div>
-                        <div class="sunday-rump-count-badge" id="sunday-rump-badge">Total: 0</div>
-                    </div>
-                </div>
-
-                <div style="border-top: 1px dashed #bdc3c7; margin: 8px 0;"></div>
-                <div class="item-grid">
-                    <div class="item-card" onclick="selectMenu('Bulk Option', 0, 'bulk', this)" style="background: #f3e5f5; border-color: #8e44ad; grid-column: span 3; min-height: 75px;"><div class="item-title" style="color: #732d91; font-size: 17px;">📦 Bulk Option</div></div>
-                </div>
-
-                <div class="sub-header" style="background: #d35400; margin-top: 10px;">🏆 MELBOURNE CUP SPECIAL</div>
-                <div class="item-grid" style="grid-template-columns: repeat(2, 1fr); gap: 10px;">
-                    <div class="item-card melbourne-rect-card" onclick="selectMenu('Melbourne Basket', 22, 'direct', this)"><div class="item-title">🪣 Melbourne Basket</div></div>
-                    <div class="item-card melbourne-rect-card" onclick="selectMenu('Fish & Chips', 15, 'direct', this)"><div class="item-title">🐟 Fish &amp; Chips</div></div>
-                    <div class="item-card melbourne-rect-card" onclick="selectMenu('Prawns Skewer', 10, 'direct', this)"><div class="item-title">🦐 Prawns Skewer</div></div>
-                    <div class="item-card melbourne-rect-card" onclick="selectMenu('Nugget & Chips', 10, 'direct', this)"><div class="item-title">🍗 Nugget &amp; Chips</div></div>
-                </div>
-            `
+        const DEFAULT_MENU_CATALOG = {
+            lunch: {
+                sections: [
+                    {
+                        title: "🔥 WOK FRIED",
+                        items: [
+                            { id: "l-wok-1", name: "Chilli Basil", label: "Chilli Basil", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-2", name: "Cashewnut", label: "Cashewnut", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-3", name: "Oyster Sauce", label: "Oyster Sauce", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-4", name: "Garlic & Pepper", label: "Garlic & Pepper", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-5", name: "Peanut Sauce", label: "Peanut Sauce", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-6", name: "Sweet & Sour", label: "Sweet & Sour", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-7", name: "Thai Fried Rice", label: "Thai Fried Rice", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-8", name: "Tom Yum Fried Rice", label: "Tom Yum Fried Rice", price: 15, type: "standard", hidden: false },
+                            { id: "l-wok-9", name: "Chilli Basil Fried Rice", label: "Basil Fried Rice", price: 15, type: "standard", hidden: false }
+                        ]
+                    },
+                    {
+                        title: "🍜 NOODLE",
+                        items: [
+                            { id: "l-nod-1", name: "Pad Thai", label: "Pad Thai", price: 15, type: "standard", hidden: false },
+                            { id: "l-nod-2", name: "Pad See Ew", label: "Pad See Ew", price: 15, type: "standard", hidden: false },
+                            { id: "l-nod-3", name: "Pad Kee Mao", label: "Pad Kee Mao", price: 15, type: "standard", hidden: false },
+                            { id: "l-nod-4", name: "Tom Yum Noodle Soup", label: "Tom Yum Noodle", price: 15, type: "standard", hidden: false }
+                        ]
+                    },
+                    {
+                        title: "🍛 CURRY",
+                        items: [
+                            { id: "l-cur-1", name: "Red Curry", label: "Red Curry", price: 15, type: "standard", hidden: false },
+                            { id: "l-cur-2", name: "Green Curry", label: "Green Curry", price: 15, type: "standard", hidden: false },
+                            { id: "l-cur-3", name: "Pa Nang Curry", label: "Pa Nang Curry", price: 15, type: "standard", hidden: false }
+                        ]
+                    }
+                ]
+            },
+            dinner: {
+                sections: [
+                    {
+                        title: "🔥 WOK FRIED",
+                        items: [
+                            { id: "d-wok-1", name: "Chilli Basil", label: "Chilli Basil", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-2", name: "Cashewnut", label: "Cashewnut", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-3", name: "Oyster Sauce", label: "Oyster Sauce", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-4", name: "Garlic & Pepper", label: "Garlic & Pepper", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-5", name: "Peanut Sauce", label: "Peanut Sauce", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-6", name: "Sweet & Sour", label: "Sweet & Sour", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-7", name: "Thai Fried Rice", label: "Thai Fried Rice", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-8", name: "Tom Yum Fried Rice", label: "Tom Yum Fried Rice", price: 21, type: "standard", hidden: false },
+                            { id: "d-wok-9", name: "Chilli Basil Fried Rice", label: "Basil Fried Rice", price: 21, type: "standard", hidden: false }
+                        ]
+                    },
+                    {
+                        title: "🍜 NOODLE",
+                        items: [
+                            { id: "d-nod-1", name: "Pad Thai", label: "Pad Thai", price: 21, type: "standard", hidden: false },
+                            { id: "d-nod-2", name: "Pad See Ew", label: "Pad See Ew", price: 21, type: "standard", hidden: false },
+                            { id: "d-nod-3", name: "Pad Kee Mao", label: "Pad Kee Mao", price: 21, type: "standard", hidden: false },
+                            { id: "d-nod-4", name: "Tom Yum Noodle Soup", label: "Tom Yum Noodle", price: 21, type: "standard", hidden: false }
+                        ]
+                    },
+                    {
+                        title: "🍛 CURRY",
+                        items: [
+                            { id: "d-cur-1", name: "Red Curry", label: "Red Curry", price: 21, type: "standard", hidden: false },
+                            { id: "d-cur-2", name: "Green Curry", label: "Green Curry", price: 21, type: "standard", hidden: false },
+                            { id: "d-cur-3", name: "Pa Nang Curry", label: "Pa Nang Curry", price: 21, type: "standard", hidden: false }
+                        ]
+                    }
+                ]
+            },
+            entree: {
+                sections: [
+                    {
+                        title: "🍤 ENTREE",
+                        items: [
+                            { id: "e-1", name: "Prawn Cracker", label: "Prawn Cracker", price: 9, type: "direct", hidden: false },
+                            { id: "e-2", name: "Spring Roll Veggie (4Pcs)", label: "Spring Roll (4Pcs)", price: 12, type: "direct", hidden: false },
+                            { id: "e-3", name: "Fish Cake (4Pcs)", label: "Fish Cake (4Pcs)", price: 12, type: "direct", hidden: false },
+                            { id: "e-4", name: "Onion Ring", label: "Onion Ring", price: 13, type: "direct", hidden: false },
+                            { id: "e-5", name: "Chicken Wings (4Pcs)", label: "Chicken Wings (4Pcs)", price: 15, type: "direct", hidden: false },
+                            { id: "e-6", name: "Chicken Dim Sim (4Pcs)", label: "Dim Sim (4Pcs)", price: 15, type: "direct", hidden: false },
+                            { id: "e-7", name: "Prawns Har Gow (6Pcs)", label: "Prawns Har Gow (6Pcs)", price: 15, type: "direct", hidden: false },
+                            { id: "e-8", name: "Chips", label: "Chips", price: 13, type: "direct", hidden: false },
+                            { id: "e-9", name: "Wedges", label: "Wedges", price: 14, type: "direct", hidden: false },
+                            { id: "e-10", name: "Bowl of Sweet Potato", label: "Sweet Potato", price: 14, type: "direct", hidden: false },
+                            { id: "e-11", name: "Satay", label: "Satay", price: 16, type: "direct", hidden: false },
+                            { id: "e-12", name: "Calamari Ring (5Pcs)", label: "Calamari Ring (5Pcs)", price: 15, type: "direct", hidden: false },
+                            { id: "e-13", name: "Chicken Nuggets", label: "Chicken Nuggets", price: 14, type: "direct", hidden: false }
+                        ]
+                    }
+                ]
+            },
+            main: {
+                sections: [
+                    {
+                        title: "🥩 MAIN",
+                        items: [
+                            { id: "m-1", name: "Rump Steak", label: "Rump Steak", price: 27, type: "main", hidden: false },
+                            { id: "m-2", name: "T-Bone Steak", label: "T-Bone Steak", price: 30, type: "main", hidden: false },
+                            { id: "m-3", name: "Chicken Schnitzel", label: "Chicken Schnitzel", price: 23, type: "main", hidden: false },
+                            { id: "m-4", name: "Chicken Parmigiana", label: "Chicken Parmigiana", price: 25, type: "main", hidden: false },
+                            { id: "m-5", name: "Fish and Chips", label: "Fish and Chips", price: 22, type: "main", hidden: false },
+                            { id: "m-6", name: "Lamb Cutlets", label: "Lamb Cutlets", price: 35, type: "main", hidden: false }
+                        ]
+                    }
+                ]
+            },
+            chef: {
+                sections: [
+                    {
+                        title: "⭐ CHEF RECOMMENDED",
+                        items: [
+                            { id: "c-1", name: "Crispy Salt & Pepper Tofu", label: "Salt & Pepper Tofu", price: 15, type: "standard", hidden: false },
+                            { id: "c-2", name: "Fried Chicken Salad", label: "Fried Chicken Salad", price: 23, type: "standard", hidden: false },
+                            { id: "c-3", name: "Teriyaki Chicken", label: "Teriyaki Chicken", price: 23, type: "standard", hidden: false },
+                            { id: "c-4", name: "Broccoli King Prawns", label: "Broccoli King Prawns", price: 25, type: "standard", hidden: false },
+                            { id: "c-5", name: "Pork Belly Basil", label: "Pork Belly Basil", price: 25, type: "standard", hidden: false },
+                            { id: "c-6", name: "Pork Belly Chinese Broccoli", label: "Pork Belly Ch. Broccoli", price: 25, type: "standard", hidden: false },
+                            { id: "c-7", name: "Tom Yum Soup", label: "Tom Yum Soup", price: 21, type: "standard", hidden: false }
+                        ]
+                    }
+                ]
+            },
+            burger: {
+                sections: [
+                    {
+                        title: "🍔 BURGER",
+                        items: [
+                            { id: "b-1", name: "Classic Beef Burger", label: "Classic Beef Burger", price: 20, type: "burger", hidden: false },
+                            { id: "b-2", name: "Hungry Burger", label: "Hungry Burger", price: 25, type: "burger", hidden: false },
+                            { id: "b-3", name: "Southern Fried Chicken Burger", label: "Southern Fried Chicken", price: 23, type: "burger", hidden: false },
+                            { id: "b-4", name: "Chicken Schnitzel Burger", label: "Chicken Schnitzel Burger", price: 23, type: "burger", hidden: false },
+                            { id: "b-5", name: "Teriyaki Chicken Burger", label: "Teriyaki Chicken Burger", price: 23, type: "burger", hidden: false },
+                            { id: "b-6", name: "Pulled Pork Burger", label: "Pulled Pork Burger", price: 23, type: "burger", hidden: false }
+                        ]
+                    }
+                ]
+            },
+            pizza: {
+                sections: [
+                    {
+                        title: "🍕 PIZZA",
+                        items: [
+                            { id: "p-1", name: "Margherita", label: "Margherita", price: 22, type: "direct", hidden: false },
+                            { id: "p-2", name: "Pepperoni", label: "Pepperoni", price: 22, type: "direct", hidden: false },
+                            { id: "p-3", name: "Garlic and Cheese", label: "Garlic and Cheese", price: 22, type: "direct", hidden: false },
+                            { id: "p-4", name: "Hawaiian", label: "Hawaiian", price: 22, type: "direct", hidden: false },
+                            { id: "p-5", name: "Meat Lovers", label: "Meat Lovers", price: 25, type: "direct", hidden: false },
+                            { id: "p-6", name: "Chicken Supreme", label: "Chicken Supreme", price: 25, type: "direct", hidden: false },
+                            { id: "p-7", name: "Ken Pizza", label: "⭐ Ken Pizza", price: 25, type: "ken_pizza", highlight: "ken", hidden: false }
+                        ]
+                    }
+                ]
+            },
+            sunday: {
+                sections: [
+                    {
+                        title: "🥩 SUNDAY SPECIAL",
+                        items: [
+                            { id: "s-rump", name: "Rump steak", label: "🥩 Rump steak", price: 7, type: "sunday", highlight: "rump", hidden: false },
+                            { id: "s-bulk", name: "Bulk Option", label: "📦 Bulk Option", price: 0, type: "bulk", highlight: "bulk", hidden: false }
+                        ]
+                    },
+                    {
+                        title: "🏆 MELBOURNE CUP SPECIAL",
+                        items: [
+                            { id: "s-mel-1", name: "Melbourne Basket", label: "🪣 Melbourne Basket", price: 22, type: "direct", highlight: "melbourne", hidden: false },
+                            { id: "s-mel-2", name: "Fish & Chips", label: "🐟 Fish & Chips", price: 15, type: "direct", highlight: "melbourne", hidden: false },
+                            { id: "s-mel-3", name: "Prawns Skewer", label: "🦐 Prawns Skewer", price: 10, type: "direct", highlight: "melbourne", hidden: false },
+                            { id: "s-mel-4", name: "Nugget & Chips", label: "🍗 Nugget & Chips", price: 10, type: "direct", highlight: "melbourne", hidden: false }
+                        ]
+                    }
+                ]
+            }
         };
+
+        const DEFAULT_OPTIONS_CONFIG = {
+            meats: [
+                { id: "meat-1", name: "Chicken", label: "Chicken", price: 0, hidden: false },
+                { id: "meat-2", name: "Beef", label: "Beef", price: 0, hidden: false },
+                { id: "meat-3", name: "Pork", label: "Pork", price: 0, hidden: false },
+                { id: "meat-4", name: "Vegetables", label: "Veggie", price: 0, hidden: false },
+                { id: "meat-5", name: "Tofu", label: "Tofu", price: 0, hidden: false },
+                { id: "meat-6", name: "Crispy Pork Belly", label: "Crispy Pork", price: 5, hidden: false },
+                { id: "meat-7", name: "Prawn", label: "Prawn", price: 5, hidden: false }
+            ],
+            extras: [
+                { id: "ext-1", name: "Rice", label: "Rice", price: 5, hidden: false },
+                { id: "ext-2", name: "Fried Egg", label: "Fried Egg", price: 3, hidden: false },
+                { id: "ext-3", name: "Roti", label: "Roti", price: 4, hidden: false },
+                { id: "ext-4", name: "Bacon", label: "Bacon", price: 4, hidden: false },
+                { id: "ext-5", name: "Ham", label: "Ham", price: 4, hidden: false },
+                { id: "ext-6", name: "Extra Meat", label: "Extra Meat", price: 5, hidden: false }
+            ],
+            burgerExtras: [
+                { id: "bext-1", name: "Fried Egg", label: "Fried Egg", price: 3, hidden: false },
+                { id: "bext-2", name: "Bacon", label: "Bacon", price: 4, hidden: false },
+                { id: "bext-3", name: "Ham", label: "Ham", price: 4, hidden: false },
+                { id: "bext-4", name: "Extra Meat", label: "Extra Meat", price: 5, hidden: false }
+            ],
+            entreeExtras: [
+                { id: "eext-1", name: "Mushroom Sauce", label: "Mushroom Sauce", price: 3, hidden: false },
+                { id: "eext-2", name: "Pepper Sauce", label: "Pepper Sauce", price: 3, hidden: false },
+                { id: "eext-3", name: "Plain Gravy", label: "Plain Gravy", price: 3, hidden: false },
+                { id: "eext-4", name: "Aioli", label: "Aioli", price: 3, hidden: false },
+                { id: "eext-5", name: "Mayonnaise", label: "Mayonnaise", price: 3, hidden: false },
+                { id: "eext-6", name: "Sour Cream", label: "Sour Cream", price: 3, hidden: false },
+                { id: "eext-7", name: "Sweet Chili Sauce", label: "Sweet Chili", price: 3, hidden: false },
+                { id: "eext-8", name: "Sweet Chili & Sour Cream", label: "Sweet Chili & Sour", price: 3, hidden: false },
+                { id: "eext-9", name: "Chilli Mayo", label: "Chilli Mayo", price: 3, hidden: false }
+            ],
+            containers: [
+                { id: "cnt-1", name: "Plastic Container", label: "Plastic Container", price: 1, hidden: false }
+            ],
+            cooks: [
+                { id: "ck-1", name: "Blue", label: "Blue", price: 0, hidden: false },
+                { id: "ck-2", name: "Rare", label: "Rare", price: 0, hidden: false },
+                { id: "ck-3", name: "Medium Rare", label: "Medium Rare", price: 0, hidden: false },
+                { id: "ck-4", name: "Medium", label: "Medium", price: 0, hidden: false },
+                { id: "ck-5", name: "Medium Well", label: "Medium Well", price: 0, hidden: false },
+                { id: "ck-6", name: "Well Done", label: "Well Done", price: 0, hidden: false }
+            ],
+            sides: [
+                { id: "sd-1", name: "Chips", label: "Chips", price: 0, hidden: false },
+                { id: "sd-2", name: "Salad", label: "Salad", price: 0, hidden: false },
+                { id: "sd-3", name: "Vegetables", label: "Vegetables", price: 0, hidden: false },
+                { id: "sd-4", name: "Mashed Potatoes", label: "Mashed Potatoes", price: 0, hidden: false },
+                { id: "sd-5", name: "Greek salad", label: "Greek salad", price: 3, hidden: false }
+            ],
+            sauces: [
+                { id: "sc-1", name: "Mushroom Sauce", label: "Mushroom Sauce", price: 3, hidden: false },
+                { id: "sc-2", name: "Pepper Sauce", label: "Pepper Sauce", price: 3, hidden: false },
+                { id: "sc-3", name: "Plain Gravy", label: "Plain Gravy", price: 3, hidden: false },
+                { id: "sc-4", name: "Aioli", label: "Aioli", price: 3, hidden: false },
+                { id: "sc-5", name: "Mayonnaise", label: "Mayonnaise", price: 3, hidden: false },
+                { id: "sc-6", name: "Sour Cream", label: "Sour Cream", price: 3, hidden: false },
+                { id: "sc-7", name: "Sweet Chili Sauce", label: "Sweet Chili Sauce", price: 3, hidden: false },
+                { id: "sc-8", name: "Sweet Chili Sauce & Sour Cream", label: "Sweet Chili Sauce & Sour Cream", price: 3, hidden: false },
+                { id: "sc-9", name: "Chilli Mayo", label: "Chilli Mayo", price: 3, hidden: false }
+            ],
+            noIngredients: [
+                { id: "nv-1", name: "Onion", label: "Onion", price: 0, hidden: false },
+                { id: "nv-2", name: "Capsicum", label: "Capsicum", price: 0, hidden: false },
+                { id: "nv-3", name: "Green bean", label: "Green bean", price: 0, hidden: false },
+                { id: "nv-4", name: "Mushroom", label: "Mushroom", price: 0, hidden: false },
+                { id: "nv-5", name: "Carrot", label: "Carrot", price: 0, hidden: false },
+                { id: "nv-6", name: "Zucchini", label: "Zucchini", price: 0, hidden: false },
+                { id: "nv-7", name: "Broccoli", label: "Broccoli", price: 0, hidden: false },
+                { id: "nv-8", name: "Shallot", label: "Shallot", price: 0, hidden: false },
+                { id: "nv-9", name: "Bean sprout", label: "Bean sprout", price: 0, hidden: false },
+                { id: "nv-10", name: "Bok choy", label: "Bok choy", price: 0, hidden: false }
+            ],
+            noSeparated: [
+                { id: "ns-1", name: "Egg", label: "Egg", price: 0, hidden: false },
+                { id: "ns-2", name: "Salad", label: "Salad", price: 0, hidden: false },
+                { id: "ns-3", name: "Pickled cucumber", label: "Pickled cucumber", price: 0, hidden: false },
+                { id: "ns-4", name: "Cheese", label: "Cheese", price: 0, hidden: false },
+                { id: "ns-5", name: "Tomato", label: "Tomato", price: 0, hidden: false },
+                { id: "ns-6", name: "Red onion", label: "Red onion", price: 0, hidden: false }
+            ]
+        };
+
+        function cloneDefaultCatalog() {
+            return JSON.parse(JSON.stringify(DEFAULT_MENU_CATALOG));
+        }
+
+        function cloneDefaultOptions() {
+            return JSON.parse(JSON.stringify(DEFAULT_OPTIONS_CONFIG));
+        }
+
+        function normalizeCatalog(rawCatalog) {
+            const base = cloneDefaultCatalog();
+            if (!rawCatalog || typeof rawCatalog !== 'object') return base;
+            const result = {};
+            Object.keys(base).forEach(catKey => {
+                const catVal = rawCatalog[catKey];
+                if (catVal && Array.isArray(catVal.sections) && catVal.sections.length > 0) {
+                    result[catKey] = {
+                        sections: catVal.sections.map((sec, sIdx) => ({
+                            title: (sec && sec.title) ? String(sec.title) : `SECTION ${sIdx + 1}`,
+                            items: Array.isArray(sec.items) ? sec.items.map((it, iIdx) => ({
+                                id: (it && it.id) ? String(it.id) : `${catKey}-${sIdx}-${iIdx}-${Date.now()}`,
+                                name: (it && it.name) ? String(it.name) : "Menu Item",
+                                label: (it && it.label) ? String(it.label) : ((it && it.name) ? String(it.name) : "Menu Item"),
+                                price: (it && !isNaN(Number(it.price))) ? Number(it.price) : 0,
+                                type: (it && it.type) ? String(it.type) : "standard",
+                                highlight: (it && it.highlight) ? String(it.highlight) : "",
+                                hidden: Boolean(it && it.hidden)
+                            })) : []
+                        }))
+                    };
+                } else {
+                    result[catKey] = base[catKey];
+                }
+            });
+            return result;
+        }
+
+        function normalizeOptionsConfig(rawOpts) {
+            const base = cloneDefaultOptions();
+            if (!rawOpts || typeof rawOpts !== 'object') return base;
+            const res = {};
+            Object.keys(base).forEach(groupKey => {
+                const list = rawOpts[groupKey];
+                if (Array.isArray(list)) {
+                    res[groupKey] = list.map((opt, idx) => {
+                        if (typeof opt === 'string') {
+                            return { id: `${groupKey}-${idx}-${Date.now()}`, name: opt, label: opt, price: 3, hidden: false };
+                        }
+                        const safeName = (opt && opt.name) ? String(opt.name) : `Option ${idx + 1}`;
+                        return {
+                            id: (opt && opt.id) ? String(opt.id) : `${groupKey}-${idx}-${Date.now()}`,
+                            name: safeName,
+                            label: (opt && opt.label) ? String(opt.label) : safeName,
+                            price: (opt && !isNaN(Number(opt.price))) ? Number(opt.price) : 0,
+                            hidden: Boolean(opt && opt.hidden)
+                        };
+                    });
+                } else {
+                    res[groupKey] = base[groupKey];
+                }
+            });
+            return res;
+        }
+
+        let menuCatalog = normalizeCatalog(JSON.parse(localStorage.getItem('pos_menu_catalog') || 'null'));
+        let optionsConfig = normalizeOptionsConfig(JSON.parse(localStorage.getItem('pos_options_config') || 'null'));
+        let overridePin6 = String(localStorage.getItem('pos_override_pin6') || '898989');
+        let isRemoteMenuSync = false;
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderCategoryMenuHtml(cat) {
+            const catObj = menuCatalog[cat] || DEFAULT_MENU_CATALOG[cat];
+            if (!catObj || !Array.isArray(catObj.sections)) {
+                return `<div class="sub-header">Menu coming soon</div>`;
+            }
+
+            let html = '';
+            catObj.sections.forEach((sec, secIdx) => {
+                const visibleItems = (sec.items || []).filter(it => !it.hidden);
+                if (visibleItems.length === 0) return;
+
+                const isMelbourneSec = cat === 'sunday' && String(sec.title || '').toUpperCase().includes('MELBOURNE');
+                if (isMelbourneSec) {
+                    html += `<div class="sub-header" style="background: #d35400; margin-top: 10px;">${escapeHtml(sec.title)}</div>`;
+                    html += `<div class="item-grid" style="grid-template-columns: repeat(2, 1fr); gap: 10px;">`;
+                    visibleItems.forEach(it => {
+                        const safeName = escapeHtml(it.name);
+                        const safeType = escapeHtml(it.type || 'direct');
+                        const safeLabel = escapeHtml(it.label || it.name);
+                        html += `<div class="item-card melbourne-rect-card" onclick="selectMenu('${safeName}', ${Number(it.price) || 0}, '${safeType}', this)"><div class="item-title">${safeLabel}</div></div>`;
+                    });
+                    html += `</div>`;
+                    return;
+                }
+
+                if (secIdx > 0 && cat === 'sunday') {
+                    html += `<div style="border-top: 1px dashed #bdc3c7; margin: 8px 0;"></div>`;
+                }
+                html += `<div class="sub-header">${escapeHtml(sec.title)}</div>`;
+                html += `<div class="item-grid">`;
+
+                visibleItems.forEach(it => {
+                    const safeName = escapeHtml(it.name);
+                    const safeType = escapeHtml(it.type || 'standard');
+                    const safeLabel = escapeHtml(it.label || it.name);
+                    const priceNum = Number(it.price) || 0;
+
+                    if (it.type === 'sunday' || it.highlight === 'rump') {
+                        html += `
+                            <div class="item-card sunday-rump-card" onclick="selectMenu('${safeName}', ${priceNum}, '${safeType}', this)">
+                                <div class="item-title" style="color: #1e8449; font-size: 17px;">${safeLabel}</div>
+                                <div class="sunday-rump-count-badge" id="sunday-rump-badge">Total: 0</div>
+                            </div>
+                        `;
+                    } else if (it.type === 'bulk' || it.highlight === 'bulk') {
+                        html += `
+                            <div class="item-card" onclick="selectMenu('${safeName}', ${priceNum}, '${safeType}', this)" style="background: #f3e5f5; border-color: #8e44ad; grid-column: span 3; min-height: 75px;">
+                                <div class="item-title" style="color: #732d91; font-size: 17px;">${safeLabel}</div>
+                            </div>
+                        `;
+                    } else if (it.type === 'ken_pizza' || it.highlight === 'ken') {
+                        html += `
+                            <div class="item-card" onclick="selectMenu('${safeName}', ${priceNum}, '${safeType}', this)" style="background: #fef9e7; border-color: #f39c12;">
+                                <div class="item-title" style="color: #d35400;">${safeLabel}</div>
+                            </div>
+                        `;
+                    } else if (it.highlight === 'melbourne') {
+                        html += `
+                            <div class="item-card melbourne-rect-card" onclick="selectMenu('${safeName}', ${priceNum}, '${safeType}', this)">
+                                <div class="item-title">${safeLabel}</div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="item-card" onclick="selectMenu('${safeName}', ${priceNum}, '${safeType}', this)">
+                                <div class="item-title">${safeLabel}</div>
+                            </div>
+                        `;
+                    }
+                });
+
+                html += `</div>`;
+            });
+
+            return html || `<div class="sub-header">No visible items in this category</div>`;
+        }
+
+        async function saveMenuCatalogChanges(shouldReRenderActive) {
+            menuCatalog = normalizeCatalog(menuCatalog);
+            localStorage.setItem('pos_menu_catalog', JSON.stringify(menuCatalog));
+
+            if (shouldReRenderActive) {
+                const containerBox = document.getElementById('menu-container-box');
+                if (containerBox) {
+                    containerBox.innerHTML = renderCategoryMenuHtml(currentMode);
+                    if (currentMode === 'sunday') updateSundayRumpBadgeUI();
+                }
+            }
+
+            if (document.getElementById('menu-manager-modal').style.display === 'flex') {
+                renderMenuManagerList();
+            }
+
+            if (!isRemoteMenuSync && window.fbDB) {
+                try {
+                    await window.fbSet(window.fbRef(window.fbDB, 'menuConfig/catalog'), menuCatalog);
+                } catch (e) {
+                    console.error("Error saving menu catalog to Firebase:", e);
+                }
+            }
+        }
+
+        async function saveOptionsConfigChanges(shouldReRenderActive) {
+            optionsConfig = normalizeOptionsConfig(optionsConfig);
+            localStorage.setItem('pos_options_config', JSON.stringify(optionsConfig));
+
+            if (shouldReRenderActive) {
+                renderOptionsPanel(currentMode);
+            }
+
+            if (document.getElementById('menu-manager-modal').style.display === 'flex') {
+                renderOptionsManagerList();
+            }
+
+            if (!isRemoteMenuSync && window.fbDB) {
+                try {
+                    await window.fbSet(window.fbRef(window.fbDB, 'menuConfig/options'), optionsConfig);
+                } catch (e) {
+                    console.error("Error saving options config to Firebase:", e);
+                }
+            }
+        }
+
+        function isLaptopMasterAuthorized() {
+            return Boolean(isThisLaptopMaster && (!remoteMasterHostId || remoteMasterHostId === deviceClientId));
+        }
+
+        function handleDrawerMenuManager() {
+            closeHamburgerMenu();
+            if (isLaptopMasterAuthorized()) {
+                openMenuManagerModal();
+            } else {
+                openPin6Modal();
+            }
+        }
+
+        function openPin6Modal() {
+            document.getElementById('pin6-input').value = '';
+            document.getElementById('pin6-modal').style.display = 'flex';
+            setTimeout(() => document.getElementById('pin6-input').focus(), 50);
+        }
+
+        function closePin6Modal() {
+            document.getElementById('pin6-modal').style.display = 'none';
+        }
+
+        function pressPin6Numpad(val) {
+            const inp = document.getElementById('pin6-input');
+            const curr = inp.value;
+            if (val === 'C') inp.value = '';
+            else if (val === 'DEL') inp.value = curr.slice(0, -1);
+            else if (curr.length < 6) inp.value = curr + val;
+        }
+
+        function verifyPin6Code() {
+            const entered = String(document.getElementById('pin6-input').value || '').trim();
+            if (entered === overridePin6) {
+                closePin6Modal();
+                openMenuManagerModal();
+            } else {
+                alert("รหัส 6 ตัวไม่ถูกต้องครับ (หากใช้ Laptop เครื่องหลัก ให้กดปุ่ม Set This Laptop as Master)");
+            }
+        }
+
+        function openChangePin6Modal() {
+            document.getElementById('pin6-old-input').value = '';
+            document.getElementById('pin6-new-input').value = '';
+            document.getElementById('change-pin6-modal').style.display = 'flex';
+        }
+
+        function closeChangePin6Modal() {
+            document.getElementById('change-pin6-modal').style.display = 'none';
+        }
+
+        async function saveNewPin6Code() {
+            const oldPin = String(document.getElementById('pin6-old-input').value || '').trim();
+            const newPin = String(document.getElementById('pin6-new-input').value || '').trim();
+
+            if (oldPin !== overridePin6) {
+                alert("รหัส 6 ตัวปัจจุบันไม่ถูกต้องครับ");
+                return;
+            }
+            if (!/^\d{6}$/.test(newPin)) {
+                alert("กรุณากรอกรหัสใหม่เป็นตัวเลข 6 หลักครับ");
+                return;
+            }
+
+            overridePin6 = newPin;
+            localStorage.setItem('pos_override_pin6', overridePin6);
+            if (window.fbDB) {
+                try {
+                    await window.fbSet(window.fbRef(window.fbDB, 'menuConfig/overridePin6'), overridePin6);
+                } catch (e) {
+                    console.error("Error saving PIN6 to Firebase:", e);
+                }
+            }
+            closeChangePin6Modal();
+            alert("อัปเดตรหัส 6 ตัวเรียบร้อยแล้วครับ");
+        }
+
+        function switchManagerTab(tabName) {
+            const tabMenus = document.getElementById('mgr-tab-menus');
+            const tabOpts = document.getElementById('mgr-tab-options');
+            const panelMenus = document.getElementById('mgr-panel-menus');
+            const panelOpts = document.getElementById('mgr-panel-options');
+
+            if (tabName === 'options') {
+                tabMenus.classList.remove('active');
+                tabOpts.classList.add('active');
+                panelMenus.style.display = 'none';
+                panelOpts.style.display = 'flex';
+                renderOptionsManagerList();
+            } else {
+                tabOpts.classList.remove('active');
+                tabMenus.classList.add('active');
+                panelOpts.style.display = 'none';
+                panelMenus.style.display = 'flex';
+                renderMenuManagerList();
+            }
+        }
+
+        function openMenuManagerModal() {
+            const catSelect = document.getElementById('mgr-category-select');
+            if (catSelect && menuCatalog[currentMode]) {
+                catSelect.value = currentMode;
+            }
+            document.getElementById('mgr-new-name').value = '';
+            document.getElementById('mgr-new-price').value = '';
+            document.getElementById('mgr-new-section').value = '';
+            document.getElementById('mgr-opt-new-name').value = '';
+            document.getElementById('mgr-opt-new-price').value = '';
+            document.getElementById('menu-manager-modal').style.display = 'flex';
+            switchManagerTab('menus');
+        }
+
+        function closeMenuManagerModal() {
+            document.getElementById('menu-manager-modal').style.display = 'none';
+        }
+
+        function renderMenuManagerList() {
+            const cat = document.getElementById('mgr-category-select').value;
+            const container = document.getElementById('mgr-items-list');
+            const catData = menuCatalog[cat];
+            if (!catData || !Array.isArray(catData.sections)) {
+                container.innerHTML = `<div style="color:#777; text-align:center; padding:12px;">ไม่มีข้อมูลเมนูในหมวดนี้</div>`;
+                return;
+            }
+
+            const defaultTypeByCat = {
+                lunch: 'standard', dinner: 'standard', entree: 'direct', main: 'main',
+                chef: 'standard', burger: 'burger', pizza: 'direct', sunday: 'direct'
+            };
+            const typeSelect = document.getElementById('mgr-new-type');
+            if (typeSelect && defaultTypeByCat[cat]) {
+                typeSelect.value = defaultTypeByCat[cat];
+            }
+
+            let html = '';
+            catData.sections.forEach((sec, sIdx) => {
+                (sec.items || []).forEach((it, iIdx) => {
+                    const isHidden = Boolean(it.hidden);
+                    const nameInputId = `mgr-name-${cat}-${sIdx}-${iIdx}`;
+                    const priceInputId = `mgr-price-${cat}-${sIdx}-${iIdx}`;
+                    const rowStyle = isHidden ? 'background:#f2f3f4; opacity:0.82; border-style:dashed;' : '';
+                    const hideBtnLabel = isHidden ? '🙈 ซ่อนอยู่ (แสดง)' : '👁️ ซ่อน';
+                    const hideBtnColor = isHidden ? '#7f8c8d' : '#f39c12';
+
+                    html += `
+                        <div class="mgr-card-row" style="${rowStyle}">
+                            <div style="font-size:11px; font-weight:bold; color:#34495e; min-width:95px; background:#ecf0f1; padding:4px 6px; border-radius:4px; text-align:center;">
+                                ${escapeHtml(sec.title)}
+                            </div>
+                            <input type="text" id="${nameInputId}" value="${escapeHtml(it.name)}" class="mgr-input" style="flex:1; min-width:140px; font-weight:bold;" placeholder="ชื่อเมนู">
+                            <input type="number" step="0.5" min="0" id="${priceInputId}" value="${Number(it.price) || 0}" class="mgr-input" style="width:78px; text-align:right; font-weight:bold; color:#c0392b;" placeholder="ราคา">
+                            <button class="mgr-btn-sm" style="background:#2980b9; color:#fff;" onclick="updateMenuItemFromRow('${cat}', ${sIdx}, ${iIdx})">💾 Save</button>
+                            <button class="mgr-btn-sm" style="background:${hideBtnColor}; color:#fff;" onclick="toggleHideMenuItemFromRow('${cat}', ${sIdx}, ${iIdx})">${hideBtnLabel}</button>
+                            <button class="mgr-btn-sm" style="background:#e74c3c; color:#fff;" onclick="deleteMenuItemFromRow('${cat}', ${sIdx}, ${iIdx})">🗑️ ลบ</button>
+                        </div>
+                    `;
+                });
+            });
+
+            container.innerHTML = html || `<div style="color:#777; text-align:center; padding:12px;">ยังไม่มีเมนูในหมวดนี้ สามารถเพิ่มด้านบนได้เลยครับ</div>`;
+        }
+
+        async function addMenuItemFromManager() {
+            const cat = document.getElementById('mgr-category-select').value;
+            const nameRaw = String(document.getElementById('mgr-new-name').value || '').trim();
+            const priceVal = parseFloat(document.getElementById('mgr-new-price').value);
+            const secRaw = String(document.getElementById('mgr-new-section').value || '').trim();
+            const itemType = document.getElementById('mgr-new-type').value || 'standard';
+
+            if (!nameRaw) {
+                alert("กรุณากรอกชื่อเมนูใหม่ครับ");
+                return;
+            }
+            const cleanPrice = isNaN(priceVal) || priceVal < 0 ? 0 : roundMoney(priceVal);
+
+            if (!menuCatalog[cat]) menuCatalog[cat] = { sections: [] };
+            let targetSec = null;
+            if (secRaw) {
+                targetSec = menuCatalog[cat].sections.find(s => String(s.title || '').toLowerCase() === secRaw.toLowerCase());
+                if (!targetSec) {
+                    targetSec = { title: secRaw, items: [] };
+                    menuCatalog[cat].sections.push(targetSec);
+                }
+            } else {
+                if (menuCatalog[cat].sections.length === 0) {
+                    menuCatalog[cat].sections.push({ title: cat.toUpperCase(), items: [] });
+                }
+                targetSec = menuCatalog[cat].sections[0];
+            }
+
+            targetSec.items.push({
+                id: `${cat}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+                name: nameRaw,
+                label: nameRaw,
+                price: cleanPrice,
+                type: itemType,
+                hidden: false
+            });
+
+            document.getElementById('mgr-new-name').value = '';
+            document.getElementById('mgr-new-price').value = '';
+            await saveMenuCatalogChanges(cat === currentMode);
+        }
+
+        async function updateMenuItemFromRow(cat, sIdx, iIdx) {
+            const sec = menuCatalog[cat] && menuCatalog[cat].sections[sIdx];
+            const item = sec && sec.items[iIdx];
+            if (!item) return;
+
+            const nameEl = document.getElementById(`mgr-name-${cat}-${sIdx}-${iIdx}`);
+            const priceEl = document.getElementById(`mgr-price-${cat}-${sIdx}-${iIdx}`);
+            const newName = String(nameEl ? nameEl.value : item.name).trim();
+            const parsedPrice = parseFloat(priceEl ? priceEl.value : item.price);
+
+            if (!newName) {
+                alert("ชื่อเมนูห้ามว่างครับ");
+                return;
+            }
+            const newPrice = isNaN(parsedPrice) || parsedPrice < 0 ? 0 : roundMoney(parsedPrice);
+
+            const nameChanged = item.name !== newName;
+            item.name = newName;
+            if (nameChanged || !item.label) {
+                if (item.highlight === 'rump' && !newName.includes('🥩')) item.label = `🥩 ${newName}`;
+                else if (item.highlight === 'bulk' && !newName.includes('📦')) item.label = `📦 ${newName}`;
+                else if (item.highlight === 'ken' && !newName.includes('⭐')) item.label = `⭐ ${newName}`;
+                else item.label = newName;
+            }
+            item.price = newPrice;
+
+            await saveMenuCatalogChanges(cat === currentMode);
+        }
+
+        async function toggleHideMenuItemFromRow(cat, sIdx, iIdx) {
+            const sec = menuCatalog[cat] && menuCatalog[cat].sections[sIdx];
+            const item = sec && sec.items[iIdx];
+            if (!item) return;
+
+            item.hidden = !Boolean(item.hidden);
+            await saveMenuCatalogChanges(cat === currentMode);
+        }
+
+        async function deleteMenuItemFromRow(cat, sIdx, iIdx) {
+            const sec = menuCatalog[cat] && menuCatalog[cat].sections[sIdx];
+            const item = sec && sec.items[iIdx];
+            if (!item) return;
+
+            if (!confirm(`ต้องการลบเมนู "${item.name}" ออกจากหมวดนี้ใช่หรือไม่?`)) return;
+            sec.items.splice(iIdx, 1);
+            await saveMenuCatalogChanges(cat === currentMode);
+        }
+
+        async function resetAllMenusToDefault() {
+            if (!confirm("ต้องการรีเซ็ตเมนูและราคาทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?")) return;
+            menuCatalog = cloneDefaultCatalog();
+            await saveMenuCatalogChanges(true);
+        }
+
+        /* Options Manager CRUD */
+        function renderOptionsManagerList() {
+            const groupKey = document.getElementById('mgr-opt-group-select').value;
+            const container = document.getElementById('mgr-options-list');
+            const list = optionsConfig[groupKey] || [];
+
+            let html = '';
+            list.forEach((opt, idx) => {
+                const isHidden = Boolean(opt.hidden);
+                const nameId = `opt-name-${groupKey}-${idx}`;
+                const priceId = `opt-price-${groupKey}-${idx}`;
+                const rowStyle = isHidden ? 'background:#f2f3f4; opacity:0.82; border-style:dashed;' : '';
+                const hideLabel = isHidden ? '🙈 ซ่อนอยู่ (แสดง)' : '👁️ ซ่อน';
+                const hideColor = isHidden ? '#7f8c8d' : '#f39c12';
+
+                html += `
+                    <div class="mgr-card-row" style="${rowStyle}">
+                        <input type="text" id="${nameId}" value="${escapeHtml(opt.name)}" class="mgr-input" style="flex:1; min-width:140px; font-weight:bold;" placeholder="ชื่อตัวเลือก">
+                        <input type="number" step="0.5" min="0" id="${priceId}" value="${Number(opt.price) || 0}" class="mgr-input" style="width:78px; text-align:right; font-weight:bold; color:#8e44ad;" placeholder="ราคา">
+                        <button class="mgr-btn-sm" style="background:#2980b9; color:#fff;" onclick="updateOptionItemFromRow('${groupKey}', ${idx})">💾 Save</button>
+                        <button class="mgr-btn-sm" style="background:${hideColor}; color:#fff;" onclick="toggleHideOptionItemFromRow('${groupKey}', ${idx})">${hideLabel}</button>
+                        <button class="mgr-btn-sm" style="background:#e74c3c; color:#fff;" onclick="deleteOptionItemFromRow('${groupKey}', ${idx})">🗑️ ลบ</button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || `<div style="color:#777; text-align:center; padding:12px;">ยังไม่มีตัวเลือกในกลุ่มนี้ สามารถเพิ่มด้านบนได้เลยครับ</div>`;
+        }
+
+        async function addOptionItemFromManager() {
+            const groupKey = document.getElementById('mgr-opt-group-select').value;
+            const nameRaw = String(document.getElementById('mgr-opt-new-name').value || '').trim();
+            const priceVal = parseFloat(document.getElementById('mgr-opt-new-price').value);
+
+            if (!nameRaw) {
+                alert("กรุณากรอกชื่อตัวเลือกใหม่ครับ");
+                return;
+            }
+            const cleanPrice = isNaN(priceVal) || priceVal < 0 ? 0 : roundMoney(priceVal);
+
+            if (!optionsConfig[groupKey]) optionsConfig[groupKey] = [];
+            optionsConfig[groupKey].push({
+                id: `${groupKey}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+                name: nameRaw,
+                label: nameRaw,
+                price: cleanPrice,
+                hidden: false
+            });
+
+            document.getElementById('mgr-opt-new-name').value = '';
+            document.getElementById('mgr-opt-new-price').value = '';
+            await saveOptionsConfigChanges(true);
+        }
+
+        async function updateOptionItemFromRow(groupKey, idx) {
+            const list = optionsConfig[groupKey];
+            const opt = list && list[idx];
+            if (!opt) return;
+
+            const nameEl = document.getElementById(`opt-name-${groupKey}-${idx}`);
+            const priceEl = document.getElementById(`opt-price-${groupKey}-${idx}`);
+            const newName = String(nameEl ? nameEl.value : opt.name).trim();
+            const parsedPrice = parseFloat(priceEl ? priceEl.value : opt.price);
+
+            if (!newName) {
+                alert("ชื่อตัวเลือกห้ามว่างครับ");
+                return;
+            }
+            const newPrice = isNaN(parsedPrice) || parsedPrice < 0 ? 0 : roundMoney(parsedPrice);
+
+            const nameChanged = opt.name !== newName;
+            opt.name = newName;
+            if (nameChanged || !opt.label) {
+                opt.label = newName;
+            }
+            opt.price = newPrice;
+
+            await saveOptionsConfigChanges(true);
+        }
+
+        async function toggleHideOptionItemFromRow(groupKey, idx) {
+            const list = optionsConfig[groupKey];
+            const opt = list && list[idx];
+            if (!opt) return;
+
+            opt.hidden = !Boolean(opt.hidden);
+            await saveOptionsConfigChanges(true);
+        }
+
+        async function deleteOptionItemFromRow(groupKey, idx) {
+            const list = optionsConfig[groupKey];
+            const opt = list && list[idx];
+            if (!opt) return;
+
+            if (!confirm(`ต้องการลบตัวเลือก "${opt.name}" ออกจากกลุ่มนี้ใช่หรือไม่?`)) return;
+            list.splice(idx, 1);
+            await saveOptionsConfigChanges(true);
+        }
+
+        async function resetAllOptionsToDefault() {
+            if (!confirm("ต้องการรีเซ็ตปุ่มตัวเลือกทั้งหมด (Meat / Extra / No / Side / Sauce) กลับเป็นค่าเริ่มต้นใช่หรือไม่?")) return;
+            optionsConfig = cloneDefaultOptions();
+            await saveOptionsConfigChanges(true);
+        }
 
         let currentMode = 'lunch'; 
         let currentBasePrice = 0;
@@ -1151,6 +2046,7 @@
         let pendingCashPaid = 0;
         let pendingCardPaid = 0;
         let editingOrderNo = null;
+        let editingOrderDateKey = null;
         let backdateTargetKey = null;
 
         let cart = [];
@@ -1176,20 +2072,129 @@
         let discountRate = parseFloat(localStorage.getItem('pos_discount_rate') ?? '10');
         if (isNaN(discountRate) || discountRate < 0) discountRate = 10;
 
+        let deviceClientId = localStorage.getItem('pos_client_id');
+        if (!deviceClientId) {
+            deviceClientId = 'dev-' + Math.random().toString(36).substring(2, 10) + '-' + Date.now().toString(36);
+            localStorage.setItem('pos_client_id', deviceClientId);
+        }
+        let isThisLaptopMaster = JSON.parse(localStorage.getItem('pos_is_laptop_master') ?? 'true');
+        let remoteMasterHostId = null;
+        let isRemoteSettingsSync = false;
+
         let sundayRumpCounts = JSON.parse(localStorage.getItem('pos_sunday_rump_counts')) || {};
         let fpInstance = null;
 
-        const allSauceOptions = [
-            "Mushroom Sauce",
-            "Pepper Sauce",
-            "Plain Gravy",
-            "Aioli",
-            "Mayonnaise",
-            "Sour Cream",
-            "Sweet Chili Sauce",
-            "Sweet Chili Sauce & Sour Cream",
-            "Chilli Mayo"
-        ];
+        function canControlDrawerSettings() {
+            if (!remoteMasterHostId) return true;
+            return (remoteMasterHostId === deviceClientId) && isThisLaptopMaster;
+        }
+
+        function notifyMasterRequired() {
+            alert("เครื่องนี้ถูกตั้งให้ตามเครื่องหลัก (Laptop) ครับ หากต้องการเปลี่ยนปุ่มในเมนู 3 ขีด ให้กดเปลี่ยนที่ Laptop เครื่องหลักครับ");
+        }
+
+        function updateMasterHostUI() {
+            let statusEl = document.getElementById('drawer-host-status');
+            let hostBtn = document.getElementById('host-toggle-btn');
+            let passBtn = document.getElementById('pass-toggle-btn');
+            let svcBtn = document.getElementById('service-toggle-btn');
+            let discBtn = document.getElementById('discount-toggle-btn');
+            let prtBtn = document.getElementById('printer-toggle-btn');
+            let mgrBtn = document.getElementById('menu-mgr-btn');
+
+            let controlledByThisLaptop = (remoteMasterHostId === deviceClientId) && isThisLaptopMaster;
+            let hasOtherMaster = Boolean(remoteMasterHostId && remoteMasterHostId !== deviceClientId);
+
+            if (statusEl) {
+                if (controlledByThisLaptop) {
+                    statusEl.innerText = "💻 Master Host: THIS LAPTOP (Controls All)";
+                    statusEl.className = "drawer-host-badge is-host";
+                } else if (hasOtherMaster) {
+                    statusEl.innerText = "📱 Follower Device (Synced from Laptop)";
+                    statusEl.className = "drawer-host-badge";
+                } else {
+                    statusEl.innerText = isThisLaptopMaster
+                        ? "💻 Master Host: THIS LAPTOP"
+                        : "📱 Follower Mode (Laptop Not Claimed Yet)";
+                    statusEl.className = isThisLaptopMaster ? "drawer-host-badge is-host" : "drawer-host-badge";
+                }
+            }
+
+            if (hostBtn) {
+                if (controlledByThisLaptop) {
+                    hostBtn.innerText = "✅ Master: THIS LAPTOP";
+                    hostBtn.className = "drawer-option-btn host-toggle-btn active-host";
+                } else {
+                    hostBtn.innerText = "💻 Set This Laptop as Master";
+                    hostBtn.className = "drawer-option-btn host-toggle-btn";
+                }
+            }
+
+            if (mgrBtn) {
+                if (isLaptopMasterAuthorized()) {
+                    mgrBtn.innerText = "🍽️ Add / Edit Menu & Options";
+                    mgrBtn.classList.remove('remote-locked');
+                } else {
+                    mgrBtn.innerText = "🔐 Menu & Options (6-Digit PIN)";
+                    mgrBtn.classList.add('remote-locked');
+                }
+            }
+
+            let canControl = canControlDrawerSettings();
+            [passBtn, svcBtn, discBtn, prtBtn].forEach(btn => {
+                if (!btn) return;
+                if (canControl) btn.classList.remove('remote-locked');
+                else btn.classList.add('remote-locked');
+            });
+        }
+
+        async function toggleLaptopMasterHost() {
+            if (!isThisLaptopMaster) {
+                isThisLaptopMaster = true;
+                localStorage.setItem('pos_is_laptop_master', 'true');
+            }
+            remoteMasterHostId = deviceClientId;
+            updateMasterHostUI();
+
+            if (window.fbDB) {
+                try {
+                    const settingsRef = window.fbRef(window.fbDB, 'posSettings');
+                    await window.fbUpdate(settingsRef, {
+                        masterHostId: deviceClientId,
+                        isPassProtectionEnabled: Boolean(isPassProtectionEnabled),
+                        isServiceChargeEnabled: Boolean(isServiceChargeEnabled),
+                        serviceChargeRate: roundMoney(serviceChargeRate),
+                        isDiscountEnabled: Boolean(isDiscountEnabled),
+                        discountRate: roundMoney(discountRate),
+                        isPrinterEnabled: Boolean(isPrinterEnabled),
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {
+                    console.error("Error claiming laptop master host:", e);
+                }
+            }
+        }
+
+        async function pushDrawerSettingsToFirebase() {
+            if (isRemoteSettingsSync || !window.fbDB) return;
+            if (remoteMasterHostId && remoteMasterHostId !== deviceClientId) return;
+
+            try {
+                const settingsRef = window.fbRef(window.fbDB, 'posSettings');
+                await window.fbUpdate(settingsRef, {
+                    masterHostId: deviceClientId,
+                    isPassProtectionEnabled: Boolean(isPassProtectionEnabled),
+                    isServiceChargeEnabled: Boolean(isServiceChargeEnabled),
+                    serviceChargeRate: roundMoney(serviceChargeRate),
+                    isDiscountEnabled: Boolean(isDiscountEnabled),
+                    discountRate: roundMoney(discountRate),
+                    isPrinterEnabled: Boolean(isPrinterEnabled),
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error("Error syncing drawer settings to Firebase:", e);
+            }
+        }
 
         function closeHamburgerMenu() {
             const dd = document.getElementById('hamburger-dropdown');
@@ -1204,10 +2209,18 @@
         }
 
         function handleDrawerPassProtect() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             togglePasswordProtection();
         }
 
         function handleDrawerServiceCharge() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             if (isServiceChargeEnabled) {
                 toggleServiceCharge();
             } else {
@@ -1217,6 +2230,10 @@
         }
 
         function handleDrawerDiscount() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             if (isDiscountEnabled) {
                 toggleDiscount();
             } else {
@@ -1226,6 +2243,10 @@
         }
 
         function handleDrawerPrinterMode() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             togglePrinterMode();
         }
 
@@ -1273,21 +2294,31 @@
                 btn.innerText = `🛎️ Service: OFF`;
                 btn.className = 'drawer-option-btn service-toggle-btn';
             }
+            updateMasterHostUI();
             updateDailyReportUI();
         }
 
         function toggleServiceCharge() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             if (isServiceChargeEnabled) {
                 isServiceChargeEnabled = false;
                 localStorage.setItem('pos_service_charge_enabled', JSON.stringify(isServiceChargeEnabled));
                 updateServiceChargeBtnUI();
                 recalculateCartTotalsUI();
+                pushDrawerSettingsToFirebase();
             } else {
                 openServiceChargeModal();
             }
         }
 
         function openServiceChargeModal() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             let input = document.getElementById('service-rate-input');
             input.value = serviceChargeRate;
             document.getElementById('service-charge-modal').style.display = 'flex';
@@ -1306,6 +2337,10 @@
         }
 
         function saveServiceChargeRate() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             let val = parseFloat(document.getElementById('service-rate-input').value);
             if (isNaN(val) || val < 0 || val > 100) {
                 alert("กรุณาระบุเปอร์เซ็นต์ระหว่าง 0 ถึง 100 ครับ");
@@ -1318,6 +2353,7 @@
             closeServiceChargeModal();
             updateServiceChargeBtnUI();
             recalculateCartTotalsUI();
+            pushDrawerSettingsToFirebase();
         }
 
         function updateDiscountBtnUI() {
@@ -1331,21 +2367,31 @@
                 btn.innerText = `🏷️ Discount: OFF`;
                 btn.className = 'drawer-option-btn discount-toggle-btn';
             }
+            updateMasterHostUI();
             updateDailyReportUI();
         }
 
         function toggleDiscount() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             if (isDiscountEnabled) {
                 isDiscountEnabled = false;
                 localStorage.setItem('pos_discount_enabled', JSON.stringify(isDiscountEnabled));
                 updateDiscountBtnUI();
                 recalculateCartTotalsUI();
+                pushDrawerSettingsToFirebase();
             } else {
                 openDiscountModal();
             }
         }
 
         function openDiscountModal() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             let input = document.getElementById('discount-rate-input');
             input.value = discountRate;
             document.getElementById('discount-modal').style.display = 'flex';
@@ -1364,6 +2410,10 @@
         }
 
         function saveDiscountRate() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             let val = parseFloat(document.getElementById('discount-rate-input').value);
             if (isNaN(val) || val < 0 || val > 100) {
                 alert("กรุณาระบุเปอร์เซ็นต์ระหว่าง 0 ถึง 100 ครับ");
@@ -1376,6 +2426,7 @@
             closeDiscountModal();
             updateDiscountBtnUI();
             recalculateCartTotalsUI();
+            pushDrawerSettingsToFirebase();
         }
 
         function recalculateCartTotalsUI() {
@@ -1455,7 +2506,7 @@
         }
 
         function getActiveTargetDateKey() {
-            return backdateTargetKey || getTodayDateKey();
+            return editingOrderDateKey || backdateTargetKey || getTodayDateKey();
         }
 
         function openBackdateModal() {
@@ -1483,12 +2534,16 @@
                 return;
             }
             backdateTargetKey = chosenDate;
+            editingOrderDateKey = null;
+            editingOrderNo = null;
             closeBackdateModal();
             updateBackdateBannerUI();
         }
 
         function clearBackdateMode() {
             backdateTargetKey = null;
+            editingOrderDateKey = null;
+            editingOrderNo = null;
             updateBackdateBannerUI();
         }
 
@@ -1496,9 +2551,14 @@
             let banner = document.getElementById('backdate-banner');
             let bannerText = document.getElementById('backdate-banner-text');
             let retroBtn = document.getElementById('btn-retro-mode');
-            if (backdateTargetKey) {
+            let effectiveDate = editingOrderDateKey || backdateTargetKey;
+            if (effectiveDate) {
                 banner.style.display = 'flex';
-                bannerText.innerText = `⏪ BACKDATE MODE: กำลังลงบิลย้อนหลังวันที่ ${backdateTargetKey} (ทุกเมนู / ทุกการชำระเงิน)`;
+                if (editingOrderNo !== null) {
+                    bannerText.innerText = `✏️ EDITING ORDER #${editingOrderNo} (${effectiveDate}): แก้ไขแล้วกดจ่ายเงินจะคงเลข Order #${editingOrderNo} ไว้`;
+                } else {
+                    bannerText.innerText = `⏪ BACKDATE MODE: กำลังลงบิลย้อนหลังวันที่ ${effectiveDate} (ทุกเมนู / ทุกการชำระเงิน)`;
+                }
                 if (retroBtn) retroBtn.classList.add('active-mode');
             } else {
                 banner.style.display = 'none';
@@ -1524,14 +2584,19 @@
             if (badge) {
                 let targetKey = getActiveTargetDateKey();
                 let count = sundayRumpCounts[targetKey] || 0;
-                badge.innerText = backdateTargetKey ? `Total (${targetKey}): ${count}` : `Total: ${count}`;
+                badge.innerText = (backdateTargetKey || editingOrderDateKey) ? `Total (${targetKey}): ${count}` : `Total: ${count}`;
             }
         }
 
         function togglePasswordProtection() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             isPassProtectionEnabled = !isPassProtectionEnabled;
             localStorage.setItem('pos_pass_protect_enabled', JSON.stringify(isPassProtectionEnabled));
             updatePassProtectBtnUI();
+            pushDrawerSettingsToFirebase();
         }
 
         function updatePassProtectBtnUI() {
@@ -1546,12 +2611,18 @@
                 btn.style.color = "#e74c3c";
                 btn.style.borderColor = "#e74c3c";
             }
+            updateMasterHostUI();
         }
 
         function togglePrinterMode() {
+            if (!canControlDrawerSettings()) {
+                notifyMasterRequired();
+                return;
+            }
             isPrinterEnabled = !isPrinterEnabled;
             localStorage.setItem('pos_printer_enabled', JSON.stringify(isPrinterEnabled));
             updatePrinterBtnUI();
+            pushDrawerSettingsToFirebase();
         }
 
         function updatePrinterBtnUI() {
@@ -1564,6 +2635,7 @@
                 btn.innerText = "🚫 Printer: OFF";
                 btn.className = "drawer-option-btn printer-toggle-btn off";
             }
+            updateMasterHostUI();
         }
 
         function switchCategory(cat) {
@@ -1579,8 +2651,7 @@
             renderOptionsPanel(cat);
 
             let containerBox = document.getElementById('menu-container-box');
-            if (menuData[cat]) containerBox.innerHTML = menuData[cat];
-            else containerBox.innerHTML = `<div class="sub-header">Menu coming soon</div>`;
+            containerBox.innerHTML = renderCategoryMenuHtml(cat);
 
             if (cat === 'sunday') {
                 updateSundayRumpBadgeUI();
@@ -1591,165 +2662,138 @@
 
         function renderOptionsPanel(cat) {
             let panel = document.getElementById('options-panel');
+            const cooks = (optionsConfig.cooks || []).filter(o => !o.hidden);
+            const sides = (optionsConfig.sides || []).filter(o => !o.hidden);
+            const sauces = (optionsConfig.sauces || []).filter(o => !o.hidden);
+            const extras = (optionsConfig.extras || []).filter(o => !o.hidden);
+            const meats = (optionsConfig.meats || []).filter(o => !o.hidden);
+            const burgerExtras = (optionsConfig.burgerExtras || []).filter(o => !o.hidden);
+            const entreeExtras = (optionsConfig.entreeExtras || []).filter(o => !o.hidden);
+            const containers = (optionsConfig.containers || []).filter(o => !o.hidden);
+
+            const noBtnHtml = `<div class="opt-box" style="margin-top: auto;"><button class="opt-btn btn-no-opt" onclick="openNoOptModal()">🚫 No Ingredients (Exclusion)</button></div>`;
+
             if (cat === 'main') {
+                const cookBtns = cooks.map(c => `<button class="opt-btn cook-btn" onclick="selectMainOption('cook', '${escapeHtml(c.name)}', this)">${escapeHtml(c.label || c.name)}</button>`).join('');
+                const sideBtns = sides.map(s => {
+                    const isGreek = String(s.name).toLowerCase().includes('greek');
+                    return `<button class="opt-btn side-btn" onclick="toggleMainOption('side', '${escapeHtml(s.name)}', this)" style="${isGreek ? 'grid-column: span 2; background: #e8f8f5;' : ''}">${escapeHtml(s.label || s.name)}</button>`;
+                }).join('');
+                const extraBtns = extras.map(e => `<button class="opt-btn extra-btn" onclick="toggleExtra('${escapeHtml(e.name)}', ${Number(e.price) || 0}, this)">${escapeHtml(e.label || e.name)}</button>`).join('');
+
                 panel.innerHTML = `
                     <div class="opt-box" style="border-top: 4px solid #2980b9;">
                         <div class="opt-title">🔥 How to Cook</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn cook-btn" onclick="selectMainOption('cook', 'Blue', this)">Blue</button>
-                            <button class="opt-btn cook-btn" onclick="selectMainOption('cook', 'Rare', this)">Rare</button>
-                            <button class="opt-btn cook-btn" onclick="selectMainOption('cook', 'Medium Rare', this)">Medium Rare</button>
-                            <button class="opt-btn cook-btn" onclick="selectMainOption('cook', 'Medium', this)">Medium</button>
-                            <button class="opt-btn cook-btn" onclick="selectMainOption('cook', 'Medium Well', this)">Medium Well</button>
-                            <button class="opt-btn cook-btn" onclick="selectMainOption('cook', 'Well Done', this)">Well Done</button>
-                        </div>
+                        <div class="opt-grid-2col">${cookBtns}</div>
                     </div>
                     <div class="opt-box" style="border-top: 4px solid #27ae60;">
                         <div class="opt-title">🥗 Side</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn side-btn" onclick="toggleMainOption('side', 'Chips', this)">Chips</button>
-                            <button class="opt-btn side-btn" onclick="toggleMainOption('side', 'Salad', this)">Salad</button>
-                            <button class="opt-btn side-btn" onclick="toggleMainOption('side', 'Vegetables', this)">Vegetables</button>
-                            <button class="opt-btn side-btn" onclick="toggleMainOption('side', 'Mashed Potatoes', this)">Mashed Potatoes</button>
-                            <button class="opt-btn side-btn" onclick="toggleMainOption('side', 'Greek salad', this)" style="grid-column: span 2; background: #e8f8f5;">Greek salad</button>
-                        </div>
+                        <div class="opt-grid-2col">${sideBtns}</div>
                     </div>
                     <div class="opt-box" style="border-top: 4px solid #f39c12;">
                         <div class="opt-title">🥣 Sauce</div>
                         <div class="opt-grid-1col">
-                            <button class="opt-btn" id="main-sauce-popup-btn" onclick="openSauceModal('main')" style="background: #fef9e7; border-color: #f39c12; color: #d35400;">🥣 Select Sauce (0)</button>
+                            <button class="opt-btn" id="main-sauce-popup-btn" onclick="openSauceModal('main')" style="background: #fef9e7; border-color: #f39c12; color: #d35400;">🥣 Select Sauce (${selectedSauces.length})</button>
                         </div>
                     </div>
                     <div class="opt-box" style="border-top: 4px solid #e67e22;">
                         <div class="opt-title">➕ Extra</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Rice', 5, this)">Rice</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Fried Egg', 3, this)">Fried Egg</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Bacon', 4, this)">Bacon</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Ham', 4, this)">Ham</button>
-                        </div>
+                        <div class="opt-grid-2col">${extraBtns}</div>
                     </div>
-                    <div class="opt-box" style="margin-top: auto;">
-                        <button class="opt-btn btn-no-opt" onclick="openNoOptModal()">🚫 No Ingredients (Exclusion)</button>
-                    </div>`;
+                    ${noBtnHtml}`;
             } else if (cat === 'sunday') {
+                const cookBtns = cooks.map(c => `<button class="opt-btn cook-btn" onclick="selectSundayOption('cook', '${escapeHtml(c.name)}', this)">${escapeHtml(c.label || c.name)}</button>`).join('');
+                const sideBtns = sides.map(s => {
+                    const isGreek = String(s.name).toLowerCase().includes('greek');
+                    return `<button class="opt-btn sunday-side-btn" id="sside-${escapeHtml(s.name)}" onclick="addSundayItem('side', '${escapeHtml(s.name)}', this)" style="${isGreek ? 'grid-column: span 2; background: #e8f8f5;' : ''}">${escapeHtml(s.label || s.name)}</button>`;
+                }).join('');
+                const extraBtns = extras.map(e => `<button class="opt-btn extra-btn" onclick="toggleExtra('${escapeHtml(e.name)}', ${Number(e.price) || 0}, this)">${escapeHtml(e.label || e.name)}</button>`).join('');
+
                 panel.innerHTML = `
                     <div class="opt-box" style="border-top: 4px solid #2980b9;">
                         <div class="opt-title">🔥 How to Cook</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn cook-btn" onclick="selectSundayOption('cook', 'Blue', this)">Blue</button>
-                            <button class="opt-btn cook-btn" onclick="selectSundayOption('cook', 'Rare', this)">Rare</button>
-                            <button class="opt-btn cook-btn" onclick="selectSundayOption('cook', 'Medium Rare', this)">Medium Rare</button>
-                            <button class="opt-btn cook-btn" onclick="selectSundayOption('cook', 'Medium', this)">Medium</button>
-                            <button class="opt-btn cook-btn" onclick="selectSundayOption('cook', 'Medium Well', this)">Medium Well</button>
-                            <button class="opt-btn cook-btn" onclick="selectSundayOption('cook', 'Well Done', this)">Well Done</button>
-                        </div>
+                        <div class="opt-grid-2col">${cookBtns}</div>
                     </div>
                     <div class="opt-box" style="border-top: 4px solid #27ae60;">
                         <div class="opt-title">🥗 Side (คลิกซ้ำเพื่อเพิ่มจำนวน)</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn sunday-side-btn" id="sside-Chips" onclick="addSundayItem('side', 'Chips', this)">Chips</button>
-                            <button class="opt-btn sunday-side-btn" id="sside-Salad" onclick="addSundayItem('side', 'Salad', this)">Salad</button>
-                            <button class="opt-btn sunday-side-btn" id="sside-Vegetables" onclick="addSundayItem('side', 'Vegetables', this)">Vegetables</button>
-                            <button class="opt-btn sunday-side-btn" id="sside-Mashed Potatoes" onclick="addSundayItem('side', 'Mashed Potatoes', this)">Mashed Potatoes</button>
-                            <button class="opt-btn sunday-side-btn" id="sside-Greek salad" onclick="addSundayItem('side', 'Greek salad', this)" style="grid-column: span 2; background: #e8f8f5;">Greek salad</button>
-                        </div>
+                        <div class="opt-grid-2col">${sideBtns}</div>
                     </div>
                     <div class="opt-box" style="border-top: 4px solid #f39c12;">
                         <div class="opt-title">🥣 Sauce</div>
                         <div class="opt-grid-1col">
-                            <button class="opt-btn" id="sunday-sauce-popup-btn" onclick="openSauceModal('sunday')" style="background: #fef9e7; border-color: #f39c12; color: #d35400;">🥣 Select Sauce (0)</button>
+                            <button class="opt-btn" id="sunday-sauce-popup-btn" onclick="openSauceModal('sunday')" style="background: #fef9e7; border-color: #f39c12; color: #d35400;">🥣 Select Sauce (${sundaySauces.length})</button>
                         </div>
                     </div>
                     <div class="opt-box" style="border-top: 4px solid #e67e22;">
                         <div class="opt-title">➕ Extra</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Rice', 5, this)">Rice</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Fried Egg', 3, this)">Fried Egg</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Bacon', 4, this)">Bacon</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Ham', 4, this)">Ham</button>
-                        </div>
+                        <div class="opt-grid-2col">${extraBtns}</div>
                     </div>
-                    <div class="opt-box" style="margin-top: auto;">
-                        <button class="opt-btn btn-no-opt" onclick="openNoOptModal()">🚫 No Ingredients (Exclusion)</button>
-                    </div>`;
+                    ${noBtnHtml}`;
             } else if (cat === 'burger') {
+                const bBtns = burgerExtras.map(b => {
+                    const isMeat = String(b.name).toLowerCase().includes('meat');
+                    return `<button class="opt-btn burger-extra-btn" onclick="toggleBurgerExtra('${escapeHtml(b.name)}', ${Number(b.price) || 0}, this)" style="${isMeat ? 'background: #fadbd8;' : ''}">${escapeHtml(b.label || b.name)}</button>`;
+                }).join('');
                 panel.innerHTML = `
                     <div class="opt-box" style="border-top: 4px solid #f39c12;">
                         <div class="opt-title">➕ Burger Extra</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn burger-extra-btn" onclick="toggleBurgerExtra('Fried Egg', 3, this)">Fried Egg</button>
-                            <button class="opt-btn burger-extra-btn" onclick="toggleBurgerExtra('Bacon', 4, this)">Bacon</button>
-                            <button class="opt-btn burger-extra-btn" onclick="toggleBurgerExtra('Ham', 4, this)">Ham</button>
-                            <button class="opt-btn burger-extra-btn" onclick="toggleBurgerExtra('Extra Meat', 5, this)" style="background: #fadbd8;">Extra Meat</button>
-                        </div>
+                        <div class="opt-grid-2col">${bBtns}</div>
                     </div>
-                    <div class="opt-box" style="margin-top: auto;">
-                        <button class="opt-btn btn-no-opt" onclick="openNoOptModal()">🚫 No Ingredients (Exclusion)</button>
-                    </div>`;
+                    ${noBtnHtml}`;
             } else if (cat === 'entree') {
+                const eBtns = entreeExtras.map((e, idx, arr) => {
+                    const isLastOdd = (idx === arr.length - 1 && arr.length % 2 === 1);
+                    return `<button class="opt-btn extra-btn" onclick="toggleExtra('${escapeHtml(e.name)}', ${Number(e.price) || 0}, this)" style="${isLastOdd ? 'grid-column: span 2;' : ''}">${escapeHtml(e.label || e.name)}</button>`;
+                }).join('');
+                const cBtns = containers.map(cnt => `<button class="opt-btn extra-btn" onclick="toggleExtra('${escapeHtml(cnt.name)}', ${Number(cnt.price) || 0}, this)">${escapeHtml(cnt.label || cnt.name)}</button>`).join('');
+
                 panel.innerHTML = `
                     <div class="opt-box" style="border-top: 4px solid #27ae60;">
                         <div class="opt-title">🥣 Extra Sauce</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Mushroom Sauce', 3, this)">Mushroom Sauce</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Pepper Sauce', 3, this)">Pepper Sauce</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Plain Gravy', 3, this)">Plain Gravy</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Aioli', 3, this)">Aioli</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Mayonnaise', 3, this)">Mayonnaise</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Sour Cream', 3, this)">Sour Cream</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Sweet Chili Sauce', 3, this)">Sweet Chili</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Sweet Chili & Sour Cream', 3, this)">Sweet Chili &amp; Sour</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Chilli Mayo', 3, this)" style="grid-column: span 2;">Chilli Mayo</button>
-                        </div>
+                        <div class="opt-grid-2col">${eBtns}</div>
                     </div>
                     <div class="opt-box" style="border-top: 8px solid #8e44ad;">
                         <div class="opt-title">📦 Container</div>
-                        <div class="opt-grid-1col">
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Plastic Container', 1, this)">Plastic Container</button>
-                        </div>
+                        <div class="opt-grid-1col">${cBtns}</div>
                     </div>
-                    <div class="opt-box" style="margin-top: auto;">
-                        <button class="opt-btn btn-no-opt" onclick="openNoOptModal()">🚫 No Ingredients (Exclusion)</button>
-                    </div>`;
+                    ${noBtnHtml}`;
             } else if (cat === 'pizza') {
-                panel.innerHTML = `
-                    <div class="opt-box" style="margin-top: auto;">
-                        <button class="opt-btn btn-no-opt" onclick="openNoOptModal()">🚫 No Ingredients (Exclusion)</button>
-                    </div>`;
+                panel.innerHTML = `${noBtnHtml}`;
             } else {
+                const mBtns = meats.map((m, idx, arr) => {
+                    const isSpecial = (Number(m.price) || 0) > 0 || String(m.name).toLowerCase().includes('prawn') || String(m.name).toLowerCase().includes('pork');
+                    const isLastOdd = (idx === arr.length - 1 && arr.length % 2 === 1);
+                    const styleAttr = `${isSpecial ? 'background: #fadbd8;' : ''}${isLastOdd ? 'grid-column: span 2;' : ''}`;
+                    return `<button class="opt-btn meat-btn" onclick="toggleMeat('${escapeHtml(m.name)}', ${Number(m.price) || 0}, this)" style="${styleAttr}">${escapeHtml(m.label || m.name)}</button>`;
+                }).join('');
+
+                const exBtns = extras.map((ex, idx, arr) => {
+                    const isMeat = String(ex.name).toLowerCase().includes('meat');
+                    const isLastOdd = (idx === arr.length - 1 && arr.length % 2 === 1);
+                    const styleAttr = `${isMeat ? 'background: #fadbd8;' : ''}${isLastOdd ? 'grid-column: span 2;' : ''}`;
+                    return `<button class="opt-btn extra-btn" onclick="toggleExtra('${escapeHtml(ex.name)}', ${Number(ex.price) || 0}, this)" style="${styleAttr}">${escapeHtml(ex.label || ex.name)}</button>`;
+                }).join('');
+
                 panel.innerHTML = `
                     <div class="opt-box" style="border-top: 4px solid #2980b9;">
                         <div class="opt-title">🥩 2. Choose Meat (Multi-Select)</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn meat-btn" onclick="toggleMeat('Chicken', 0, this)">Chicken</button>
-                            <button class="opt-btn meat-btn" onclick="toggleMeat('Beef', 0, this)">Beef</button>
-                            <button class="opt-btn meat-btn" onclick="toggleMeat('Pork', 0, this)">Pork</button>
-                            <button class="opt-btn meat-btn" onclick="toggleMeat('Vegetables', 0, this)">Veggie</button>
-                            <button class="opt-btn meat-btn" onclick="toggleMeat('Tofu', 0, this)">Tofu</button>
-                            <button class="opt-btn meat-btn" onclick="toggleMeat('Crispy Pork Belly', 5, this)" style="background: #fadbd8;">Crispy Pork</button>
-                            <button class="opt-btn meat-btn" onclick="toggleMeat('Prawn', 5, this)" style="background: #fadbd8; grid-column: span 2;">Prawn</button>
-                        </div>
+                        <div class="opt-grid-2col">${mBtns}</div>
                     </div>
                     <div class="opt-box" style="border-top: 4px solid #f39c12;">
                         <div class="opt-title">➕ 3. Choose Extra</div>
-                        <div class="opt-grid-2col">
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Rice', 5, this)">Rice</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Fried Egg', 3, this)">Fried Egg</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Roti', 4, this)">Roti</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Bacon', 4, this)">Bacon</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Ham', 4, this)">Ham</button>
-                            <button class="opt-btn extra-btn" onclick="toggleExtra('Extra Meat', 5, this)" style="background: #fadbd8; grid-column: span 2;">Extra Meat</button>
-                        </div>
+                        <div class="opt-grid-2col">${exBtns}</div>
                     </div>
-                    <div class="opt-box" style="margin-top: auto;">
-                        <button class="opt-btn btn-no-opt" onclick="openNoOptModal()">🚫 No Ingredients (Exclusion)</button>
-                    </div>`;
+                    ${noBtnHtml}`;
             }
         }
 
         let activeSauceMode = 'main';
         let tempSelectedSauces = [];
+
+        function getSaucePriceByName(name) {
+            const found = (optionsConfig.sauces || []).find(s => String(s.name).toLowerCase() === String(name).toLowerCase());
+            return found ? (Number(found.price) || 0) : 3;
+        }
 
         function openSauceModal(mode) {
             activeSauceMode = mode;
@@ -1767,14 +2811,16 @@
         }
 
         function renderSauceGridModal() {
+            const visibleSauces = (optionsConfig.sauces || []).filter(s => !s.hidden);
             let html = '';
-            allSauceOptions.forEach(sName => {
+            visibleSauces.forEach(sObj => {
+                const sName = sObj.name;
                 let count = tempSelectedSauces.filter(s => s === sName).length;
                 let selClass = count > 0 ? 'selected' : '';
                 let badgeHtml = count > 1 ? `<span class="opt-badge-count">${count}</span>` : '';
-                html += `<div class="no-opt-item ${selClass}" onclick="incrementSaucePopupItem('${sName}')">${sName}${badgeHtml}</div>`;
+                html += `<div class="no-opt-item ${selClass}" onclick="incrementSaucePopupItem('${escapeHtml(sName)}')">${escapeHtml(sObj.label || sName)}${badgeHtml}</div>`;
             });
-            document.getElementById('sauce-options-grid').innerHTML = html;
+            document.getElementById('sauce-options-grid').innerHTML = html || '<div style="grid-column:span 2; text-align:center; color:#777;">No visible sauces</div>';
         }
 
         function incrementSaucePopupItem(sName) {
@@ -2112,7 +3158,7 @@
             }
 
             if (sundaySauces.length > 0) {
-                let sauceCost = sundaySauces.length * 3;
+                let sauceCost = sundaySauces.reduce((sum, scName) => sum + getSaucePriceByName(scName), 0);
                 extraPrice += sauceCost;
                 let sauceSummary = {};
                 sundaySauces.forEach(sc => sauceSummary[sc] = (sauceSummary[sc] || 0) + 1);
@@ -2143,7 +3189,7 @@
         }
 
         function addToCartKenPizza(isNew) {
-            let itemText = `Ken Pizza (Chicken, Pepperoni, Mushroom, Capsicum, Pineapple and Cheese)`;
+            let itemText = `${selectedMenu} (Chicken, Pepperoni, Mushroom, Capsicum, Pineapple and Cheese)`;
             let details = [];
             if (selectedNoIngredients.length > 0) {
                 selectedNoIngredients.forEach(noItem => details.push({ text: `NO: ${noItem}`, price: 0 }));
@@ -2205,7 +3251,7 @@
             if (selectedSauces.length > 0) {
                 let sauceCost = 0;
                 if (selectedSauces.length > 1) {
-                    sauceCost = (selectedSauces.length - 1) * 3;
+                    sauceCost = selectedSauces.slice(1).reduce((sum, scName) => sum + getSaucePriceByName(scName), 0);
                     extraPrice += sauceCost;
                 }
                 let sauceSummary = {};
@@ -2552,11 +3598,23 @@
             recalculateCartTotalsUI();
             
             let targetDateKey = getActiveTargetDateKey();
-            let isBackdate = Boolean(backdateTargetKey && backdateTargetKey !== getTodayDateKey());
+            let isBackdate = Boolean(targetDateKey !== getTodayDateKey());
             let targetOrderNo = editingOrderNo;
+            let oldTimeLabel = null;
 
-            if (targetOrderNo !== null && !isBackdate) {
-                await executeDeletePastOrderSilently(targetOrderNo);
+            if (targetOrderNo !== null) {
+                let existingBeforeDelete = Array.isArray(allOrderLogs[targetDateKey]) ? [...allOrderLogs[targetDateKey]] : [];
+                if (window.fbDB) {
+                    try {
+                        const logsRef = window.fbRef(window.fbDB, 'orderLogs/' + targetDateKey);
+                        const snapshot = await window.fbGet(logsRef);
+                        if (snapshot.exists()) existingBeforeDelete = Object.values(snapshot.val());
+                    } catch (e) {}
+                }
+                let matchedOld = existingBeforeDelete.find(o => Number(o.orderNo) === Number(targetOrderNo));
+                if (matchedOld && matchedOld.time) oldTimeLabel = matchedOld.time;
+
+                await executeDeletePastOrderSilently(targetOrderNo, targetDateKey);
             }
             
             let maxOrderNo = 0;
@@ -2579,11 +3637,11 @@
                 if (o.orderNo && Number(o.orderNo) > maxOrderNo) maxOrderNo = Number(o.orderNo);
             });
 
-            let finalOrderNo = (targetOrderNo !== null && !isBackdate) ? targetOrderNo : (maxOrderNo + 1);
+            let finalOrderNo = (targetOrderNo !== null) ? Number(targetOrderNo) : (maxOrderNo + 1);
 
-            let rumpCountInCart = cart.filter(it => it.title === 'Rump steak').length;
+            let rumpCountInCart = cart.filter(it => String(it.title || '').toLowerCase() === 'rump steak').length;
             let currentRumpForDate = sundayRumpCounts[targetDateKey] || 0;
-            if (window.fbDB && isBackdate) {
+            if (window.fbDB) {
                 try {
                     const rumpSnap = await window.fbGet(window.fbRef(window.fbDB, 'sundayRumpCounts/' + targetDateKey));
                     if (rumpSnap.exists()) currentRumpForDate = rumpSnap.val() || 0;
@@ -2607,7 +3665,7 @@
             let newOrderLog = {
                 orderNo: finalOrderNo,
                 tableNo: tableNum,
-                time: isBackdate ? `BACKDATE (${targetDateKey})` : new Date().toLocaleTimeString('en-AU', { hour12: false }),
+                time: oldTimeLabel || (isBackdate ? `BACKDATE (${targetDateKey})` : new Date().toLocaleTimeString('en-AU', { hour12: false })),
                 paymentType: pendingPaymentType,
                 items: JSON.parse(JSON.stringify(cart)),
                 subtotal: amtCalc.subtotal,
@@ -2649,13 +3707,14 @@
             }
 
             if (isBackdate) {
-                alert(`บันทึกบิลย้อนหลังวันที่ ${targetDateKey} (Order #${finalOrderNo}, $${amtCalc.totalAmount}) เรียบร้อยแล้วครับ`);
+                alert(`บันทึกบิลวันที่ ${targetDateKey} (Order #${finalOrderNo}, $${amtCalc.totalAmount}) เรียบร้อยแล้วครับ`);
                 clearBackdateMode();
             }
 
             pendingCashPaid = 0;
             pendingCardPaid = 0;
             editingOrderNo = null;
+            editingOrderDateKey = null;
             clearCart();
         }
 
@@ -2761,7 +3820,7 @@
         }
 
         function printReceipt(ord, options = {}) {
-            let itemsToRender = options.onlySteak ? (ord.items || []).filter(it => it.title === 'Rump steak') : (ord.items || []);
+            let itemsToRender = options.onlySteak ? (ord.items || []).filter(it => String(it.title || '').toLowerCase() === 'rump steak') : (ord.items || []);
             let itemsHtml = itemsToRender.map(it => {
                 let groupedDetails = groupAndFormatDetails(it.details);
                 let detailsStr = '';
@@ -2847,6 +3906,8 @@
                 let ord = activeKitchenOrders[selectedKitchenOrderIndex];
                 cart = JSON.parse(JSON.stringify(ord.items));
                 editingOrderNo = ord.orderNo;
+                editingOrderDateKey = getTodayDateKey();
+                updateBackdateBannerUI();
                 updateCartUI();
                 isBulkOptionSelected = cart.some(it => it.isBulk);
                 updatePaymentButtonsDisplay();
@@ -2923,6 +3984,8 @@
             total = 0;
             isBulkOptionSelected = false;
             editingOrderNo = null;
+            editingOrderDateKey = null;
+            updateBackdateBannerUI();
             updatePaymentButtonsDisplay();
             resetSelection();
             
@@ -3005,8 +4068,8 @@
                         </div>
                         ${extraNote}
                         <div style="display: flex; gap: 8px; margin-top: 8px;">
-                            <button style="background: #2980b9; color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="loadOrderForEditByOrderNo(${targetOrderNo})">📥 Load to Cart (Edit)</button>
-                            <button style="background: #e74c3c; color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="deletePastOrder(${targetOrderNo})">🗑️ Delete Order</button>
+                            <button style="background: #2980b9; color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="loadOrderForEditByOrderNo(${targetOrderNo}, '${currentKey}')">📥 Load to Cart (Edit)</button>
+                            <button style="background: #e74c3c; color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="deletePastOrder(${targetOrderNo}, '${currentKey}')">🗑️ Delete Order</button>
                         </div>
                     </div>
                 `;
@@ -3017,8 +4080,8 @@
 
         function closePastOrdersModal() { document.getElementById('past-orders-modal').style.display = 'none'; }
 
-        async function loadOrderForEditByOrderNo(targetOrderNo) {
-            let currentKey = getActiveTargetDateKey();
+        async function loadOrderForEditByOrderNo(targetOrderNo, explicitDateKey) {
+            let currentKey = explicitDateKey || getActiveTargetDateKey();
             let logs = allOrderLogs[currentKey] || [];
             let targetOrder = null;
 
@@ -3035,11 +4098,13 @@
                 }
             }
 
-            targetOrder = logs.find(l => l.orderNo === targetOrderNo);
+            targetOrder = logs.find(l => Number(l.orderNo) === Number(targetOrderNo));
 
             if (targetOrder) {
-                cart = JSON.parse(JSON.stringify(targetOrder.items));
-                editingOrderNo = targetOrderNo;
+                cart = JSON.parse(JSON.stringify(targetOrder.items || []));
+                editingOrderNo = Number(targetOrderNo);
+                editingOrderDateKey = currentKey;
+                updateBackdateBannerUI();
                 updateCartUI();
                 isBulkOptionSelected = cart.some(it => it.isBulk);
                 updatePaymentButtonsDisplay();
@@ -3050,6 +4115,7 @@
                 }
 
                 closePastOrdersModal();
+                closeReportModal();
             } else {
                 alert("ไม่พบข้อมูลออเดอร์ที่ต้องการเรียก กรุณาลองใหม่อีกครั้ง");
             }
@@ -3086,8 +4152,8 @@
             return stats;
         }
 
-        async function executeDeletePastOrderSilently(targetOrderNo) {
-            let currentKey = getActiveTargetDateKey();
+        async function executeDeletePastOrderSilently(targetOrderNo, explicitDateKey) {
+            let currentKey = explicitDateKey || getActiveTargetDateKey();
             let logs = Array.isArray(allOrderLogs[currentKey]) ? [...allOrderLogs[currentKey]] : [];
             let fbLogsObj = null;
 
@@ -3110,7 +4176,7 @@
             let targetOrder = logs[targetIndex];
             let remainingLogs = logs.filter((_, idx) => idx !== targetIndex);
 
-            let rumpCount = (targetOrder.items || []).filter(it => it.title === 'Rump steak').length;
+            let rumpCount = (targetOrder.items || []).filter(it => String(it.title || '').toLowerCase() === 'rump steak').length;
             if (rumpCount > 0) {
                 let currentRump = Number(sundayRumpCounts[currentKey]) || 0;
                 if (window.fbDB) {
@@ -3147,18 +4213,36 @@
             await syncStatsForDate(currentKey, remainingLogs);
         }
 
-        async function deletePastOrder(targetOrderNo) {
-            if (!confirm(`คุณต้องการลบ Order #${targetOrderNo} นี้ออกจากระบบใช่หรือไม่? (ยอดขายและจำนวน Rump steak จะถูกหักออกด้วย)`)) {
+        async function deletePastOrder(targetOrderNo, explicitDateKey) {
+            let targetKey = explicitDateKey || getActiveTargetDateKey();
+            if (!confirm(`คุณต้องการลบ Order #${targetOrderNo} (${targetKey}) นี้ออกจากระบบใช่หรือไม่? (ยอดขายและจำนวน Rump steak จะถูกหักออกด้วย)`)) {
                 return;
             }
-            await executeDeletePastOrderSilently(targetOrderNo);
-            await openPastOrdersModal();
+            await executeDeletePastOrderSilently(targetOrderNo, targetKey);
+            if (document.getElementById('past-orders-modal').style.display === 'flex') {
+                await openPastOrdersModal();
+            }
             if (document.getElementById('report-modal').style.display === 'flex') {
                 await loadReportData();
             }
         }
 
-        function openNoOptModal() { document.getElementById('no-opt-modal').style.display = 'flex'; }
+        function openNoOptModal() {
+            const vegList = (optionsConfig.noIngredients || []).filter(i => !i.hidden);
+            const sepList = (optionsConfig.noSeparated || []).filter(i => !i.hidden);
+
+            document.getElementById('no-veg-grid').innerHTML = vegList.map(it => {
+                const isSel = selectedNoIngredients.includes(it.name);
+                return `<div class="no-opt-item ${isSel ? 'selected' : ''}" onclick="toggleNoIngredient('${escapeHtml(it.name)}', this)">${escapeHtml(it.label || it.name)}</div>`;
+            }).join('');
+
+            document.getElementById('no-sep-grid').innerHTML = sepList.map(it => {
+                const isSel = selectedNoIngredients.includes(it.name);
+                return `<div class="no-opt-item ${isSel ? 'selected' : ''}" onclick="toggleNoIngredient('${escapeHtml(it.name)}', this)">${escapeHtml(it.label || it.name)}</div>`;
+            }).join('');
+
+            document.getElementById('no-opt-modal').style.display = 'flex';
+        }
         function closeNoOptModal() { document.getElementById('no-opt-modal').style.display = 'none'; }
 
         function toggleNoIngredient(name, el) {
@@ -3500,7 +4584,7 @@
             let actualSteakCountInLogs = 0;
             combinedLogs.forEach(log => {
                 if (log.items) {
-                    actualSteakCountInLogs += log.items.filter(it => it.title === 'Rump steak').length;
+                    actualSteakCountInLogs += log.items.filter(it => String(it.title || '').toLowerCase() === 'rump steak').length;
                 }
             });
             currentReportSteakCount = actualSteakCountInLogs > 0 ? actualSteakCountInLogs : aggRumpTotal;
@@ -3532,138 +4616,147 @@
 
                 let totalMatchedCount = 0;
                 let totalMatchedRevenue = 0;
-                let dailyBreakdown = {};
+                let breakdownMap = {};
+                let matchedOrderHtml = '';
 
                 combinedLogs.forEach(log => {
                     if (!log.items) return;
-                    log.items.forEach(it => {
-                        let titleMatch = (it.title || '').toLowerCase().includes(query);
-                        let detailMatch = (it.details || []).some(d => (d.text || '').toLowerCase().includes(query));
-                        if (titleMatch || detailMatch) {
-                            totalMatchedCount++;
-                            totalMatchedRevenue = roundMoney(totalMatchedRevenue + (it.price || 0));
-
-                            let dKey = log._dateTag;
-                            if (!dailyBreakdown[dKey]) {
-                                dailyBreakdown[dKey] = { count: 0, revenue: 0, entries: [] };
-                            }
-                            dailyBreakdown[dKey].count++;
-                            dailyBreakdown[dKey].revenue = roundMoney(dailyBreakdown[dKey].revenue + (it.price || 0));
-                            dailyBreakdown[dKey].entries.push({
-                                orderNo: log.orderNo || '-',
-                                tableNo: log.tableNo || '-',
-                                time: log.time || '-',
-                                item: it
-                            });
-                        }
+                    let matchedItems = log.items.filter(it => {
+                        let t = String(it.title || '').toLowerCase();
+                        let detStr = (it.details || []).map(d => String(d.text || '')).join(' ').toLowerCase();
+                        return t.includes(query) || detStr.includes(query);
                     });
-                });
 
-                if (totalMatchedCount === 0) {
-                    contentBox.innerHTML = `<div style="text-align: center; color: #c0392b; padding: 20px;">❌ ไม่พบรายการขายที่ตรงกับคำว่า "<b>${query}</b>" ในช่วงวันที่เลือก</div>`;
-                    return;
-                }
+                    if (matchedItems.length > 0) {
+                        matchedItems.forEach(mi => {
+                            totalMatchedCount += 1;
+                            let p = Number(mi.price) || 0;
+                            totalMatchedRevenue = roundMoney(totalMatchedRevenue + p);
+                            let nameKey = mi.title || 'Item';
+                            if (!breakdownMap[nameKey]) breakdownMap[nameKey] = { count: 0, rev: 0 };
+                            breakdownMap[nameKey].count += 1;
+                            breakdownMap[nameKey].rev = roundMoney(breakdownMap[nameKey].rev + p);
+                        });
 
-                let dailyListHtml = '';
-                Object.keys(dailyBreakdown).sort().forEach(dStr => {
-                    let info = dailyBreakdown[dStr];
-                    let entriesHtml = info.entries.map(ent => {
-                        let groupedDetails = groupAndFormatDetails(ent.item.details);
-                        let detStr = groupedDetails.length > 0 ? ' (' + groupedDetails.map(d => d.text).join(', ') + ')' : '';
-                        return `<div style="font-size: 13px; color: #444; padding-left: 10px; margin-top: 3px;">• Order #${ent.orderNo} [Table ${ent.tableNo}] (${ent.time}): <b>${ent.item.title}</b>${detStr} - <b>$${ent.item.price}</b></div>`;
-                    }).join('');
+                        let itemsSummary = matchedItems.map(mi => {
+                            let dets = groupAndFormatDetails(mi.details).map(d => d.text).join(', ');
+                            return `<b>${mi.title}</b> ($${mi.price})${dets ? ' [' + dets + ']' : ''}`;
+                        }).join('<br>&nbsp;&nbsp;• ');
 
-                    dailyListHtml += `
-                        <div style="background: #fff; border: 1px solid #2980b9; padding: 8px 10px; border-radius: 5px; margin-top: 6px;">
-                            <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2c3e50; border-bottom: 1px solid #eee; padding-bottom: 4px;">
-                                <span>📅 วันที่ ${dStr}</span>
-                                <span style="color: #2980b9;">ขายได้ ${info.count} รายการ ($${info.revenue})</span>
+                        matchedOrderHtml += `
+                            <div style="background: #fff; border: 1px solid #d5dbdb; padding: 8px 10px; border-radius: 5px; margin-top: 6px; font-size: 13px;">
+                                <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2c3e50;">
+                                    <span>📅 ${log._dateTag} | Order #${log.orderNo || '-'} (Table ${log.tableNo || '-'})</span>
+                                    <span style="color: #7f8c8d;">${log.time || '-'}</span>
+                                </div>
+                                <div style="margin-top: 4px; color: #34495e;">&nbsp;&nbsp;• ${itemsSummary}</div>
                             </div>
-                            ${entriesHtml}
-                        </div>
-                    `;
-                });
-
-                contentBox.innerHTML = `
-                    <div style="background: #eaf2f8; border: 1px solid #2980b9; padding: 10px; border-radius: 5px;">
-                        <div style="font-weight: bold; color: #2c3e50; font-size: 15px;">ผลการค้นหา: "<span style="color: #2980b9;">${query}</span>" (${headerTitle})</div>
-                        <div style="margin-top: 4px; font-size: 15px;">
-                            รวมทั้งหมด: <b style="color: #27ae60; font-size: 17px;">${totalMatchedCount} รายการ</b> | ยอดเงินรวม: <b style="color: #c0392b; font-size: 17px;">$${totalMatchedRevenue}</b>
-                        </div>
-                    </div>
-                    <div style="font-weight: bold; margin-top: 6px;">📊 สรุปแยกตามวันที่ขาย:</div>
-                    <div style="max-height: 240px; overflow-y: auto;">
-                        ${dailyListHtml}
-                    </div>
-                `;
-            } else if (reportViewMode === 'steak') {
-                let steakLogs = [];
-                let totalSteakCount = 0;
-                let totalSteakSalesAmount = 0;
-
-                combinedLogs.forEach(log => {
-                    let steakItemsInOrder = (log.items || []).filter(it => it.title === 'Rump steak');
-                    if (steakItemsInOrder.length > 0) {
-                        totalSteakCount += steakItemsInOrder.length;
-                        steakItemsInOrder.forEach(stItem => {
-                            totalSteakSalesAmount = roundMoney(totalSteakSalesAmount + stItem.price);
-                        });
-                        steakLogs.push({
-                            dateTag: log._dateTag,
-                            orderNo: log.orderNo || '-',
-                            tableNo: log.tableNo || '-',
-                            time: log.time || '-',
-                            paymentType: log.paymentType || 'Card',
-                            steakItems: steakItemsInOrder,
-                            runningCount: totalSteakCount
-                        });
+                        `;
                     }
                 });
 
-                currentReportSteakCount = totalSteakCount;
-                currentReportSteakLogs = steakLogs;
+                let breakdownHtml = Object.keys(breakdownMap).map(k =>
+                    `<div style="display:flex; justify-content:space-between; font-size:14px; padding:3px 0; border-bottom:1px dashed #eee;">
+                        <span>• <b>${k}</b></span>
+                        <span><b>${breakdownMap[k].count}</b> รายการ ($${breakdownMap[k].rev})</span>
+                    </div>`
+                ).join('');
 
-                let steakLogsHtml = '';
-                steakLogs.forEach((sl, idx) => {
-                    let itemsDetail = sl.steakItems.map(it => {
-                        let groupedDetails = groupAndFormatDetails(it.details);
-                        let detailsStr = '';
-                        if (groupedDetails.length > 0) {
-                            detailsStr = '<br>' + groupedDetails.map(d => `<span style="font-size: 13px; color: #555; padding-left: 12px;">• ${d.text} (${d.price > 0 ? '$'+d.price : 'free'})</span>`).join('');
-                        }
-                        return `• <b>${it.title}</b> - <b>$${it.price}</b>${detailsStr}`;
-                    }).join('<br>');
+                contentBox.innerHTML = `
+                    <div style="font-weight: bold; border-bottom: 1px solid #ccc; padding-bottom: 6px; font-size: 15px;">
+                        🔍 ค้นหา "${query}" (${headerTitleHtml})
+                    </div>
+                    <div style="display: flex; justify-content: space-between; background: #ebf5fb; padding: 10px 12px; border-radius: 6px; border: 1px solid #3498db; margin-top: 6px; font-size: 15px;">
+                        <span>ขายได้ทั้งหมด: <b style="color:#1f618d; font-size:18px;">${totalMatchedCount}</b> รายการ</span>
+                        <span>ยอดรวมรายการ: <b style="color:#c0392b; font-size:18px;">$${totalMatchedRevenue}</b></span>
+                    </div>
+                    ${breakdownHtml ? `<div style="background:#fff; border:1px solid #ddd; border-radius:5px; padding:8px 10px; margin-top:6px;">${breakdownHtml}</div>` : ''}
+                    <div style="margin-top: 8px;">
+                        <b>ประวัติบิลที่พบ (${totalMatchedCount} รายการ):</b>
+                        ${matchedOrderHtml || '<div style="color:#888; padding:10px; text-align:center;">ไม่พบรายการที่ตรงกับคำค้นหาในช่วงวันที่นี้</div>'}
+                    </div>
+                `;
+                return;
+            }
 
-                    steakLogsHtml += `
-                        <div style="background: #fff; border: 1px solid #27ae60; padding: 8px; border-radius: 4px; margin-top: 6px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 4px; color: #1e8449;">
-                                <span>[${sl.dateTag}] Order #${sl.orderNo} [Table ${sl.tableNo}] (${sl.time})</span>
-                                <button onclick="printSteakOrderSlip(${idx})" style="background: #e67e22; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; font-family: 'Calibri', Arial, sans-serif;">🖨️ Print</button>
+            if (reportViewMode === 'steak') {
+                let steakOrdersHtml = '';
+                let runningSteakNum = 0;
+                currentReportSteakLogs = [];
+
+                combinedLogs.forEach(log => {
+                    if (!log.items) return;
+                    let steakItems = log.items.filter(it => String(it.title || '').toLowerCase() === 'rump steak');
+                    if (steakItems.length > 0) {
+                        let startNo = runningSteakNum + 1;
+                        runningSteakNum += steakItems.length;
+                        let endNo = runningSteakNum;
+                        let rangeTag = (startNo === endNo) ? `#${startNo}` : `#${startNo}-#${endNo}`;
+
+                        let slipIdx = currentReportSteakLogs.length;
+                        currentReportSteakLogs.push({
+                            orderNo: log.orderNo || '-',
+                            tableNo: log.tableNo || '-',
+                            time: log.time || '-',
+                            dateTag: log._dateTag,
+                            steakItems: steakItems,
+                            runningCount: endNo
+                        });
+
+                        let itemsDesc = steakItems.map(si => {
+                            let dets = groupAndFormatDetails(si.details).map(d => d.text).join(', ');
+                            return `<b>${si.title}</b> ($${si.price})${dets ? ' [' + dets + ']' : ''}`;
+                        }).join('<br>&nbsp;&nbsp;• ');
+
+                        steakOrdersHtml += `
+                            <div style="background: #fff; border: 1px solid #27ae60; padding: 8px 10px; border-radius: 5px; margin-top: 6px; font-size: 13px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #1e8449;">
+                                    <span>🥩 Steak ${rangeTag} | 📅 ${log._dateTag} | Order #${log.orderNo || '-'} (Table ${log.tableNo || '-'})</span>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="color: #7f8c8d;">${log.time || '-'}</span>
+                                        <button onclick="printSteakOrderSlip(${slipIdx})" style="background: #e67e22; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;">🖨️ Print</button>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 4px; color: #2c3e50;">&nbsp;&nbsp;• ${itemsDesc}</div>
                             </div>
-                            <div style="font-size: 14px; color: #2c3e50; margin-top: 6px;">${itemsDetail}</div>
-                        </div>
-                    `;
+                        `;
+                    }
                 });
 
                 contentBox.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bdc3c7; padding-bottom: 6px; margin-bottom: 6px;">
-                        <span style="font-weight: bold; color: #1e8449;">Sunday Rump Steak ($7) Report</span>
-                        ${printOnlyRumpBtnHtml}
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 6px; font-size: 15px; flex-wrap: wrap; gap: 6px;">
+                        <b>🥩 Rump Steak Report (${headerTitleHtml})</b>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">${printOnlyRumpBtnHtml}${printBtnHtml}</div>
                     </div>
-                    <div>จำนวนเสิร์ฟทั้งหมด: <b style="color: #27ae60; font-size: 16px;">${totalSteakCount} เสิร์ฟ</b></div>
-                    <div>ยอดขายรวมเฉพาะเสิร์ฟนี้ (รวม Side/Sauce ที่เพิ่ม): <b style="color: #c0392b; font-size: 16px;">$${totalSteakSalesAmount}</b></div>
-                    <hr style="margin: 8px 0;">
-                    <div style="font-weight: bold;">📜 รายละเอียดแยกตาม Order:</div>
-                    <div style="max-height: 240px; overflow-y: auto;">
-                        ${steakLogsHtml || '<div style="font-size: 13px; color: #777; text-align: center; padding: 12px;">ไม่พบประวัติการสั่ง Sunday Rump Steak ในช่วงเวลานี้</div>'}
+                    <div style="display: flex; justify-content: space-between; background: #e8f8f5; padding: 12px; border-radius: 6px; border: 1px solid #27ae60; margin-top: 6px; font-size: 16px;">
+                        <span>จำนวน Rump Steak ที่ขายได้:</span>
+                        <b style="color: #1e8449; font-size: 20px;">${currentReportSteakCount} จาน</b>
+                    </div>
+                    <div style="margin-top: 8px;">
+                        <b>รายละเอียดบิลที่มี Rump Steak:</b>
+                        ${steakOrdersHtml || '<div style="color:#888; padding:10px; text-align:center;">ไม่มีรายการ Rump Steak ในช่วงวันที่เลือก</div>'}
                     </div>
                 `;
-            } else {
-                let totalCnt = aggCashCount + aggCardCount + aggBulkCount;
-                let totalAmt = roundMoney(aggCashTotal + aggCardTotal + aggBulkTotal);
+                return;
+            }
 
-                let logsHtml = '';
-                combinedLogs.forEach(log => {
+            let html = `<div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; border-bottom: 1px solid #ccc; padding-bottom: 6px; font-size: 15px; flex-wrap: wrap; gap: 6px;"><span>${headerTitleHtml}</span><div style="display: flex; gap: 6px; flex-wrap: wrap;">${printOnlyRumpBtnHtml}${printBtnHtml}</div></div>`;
+            html += `<div style="display: flex; justify-content: space-between; background: #e8f8f5; padding: 8px 10px; border-radius: 4px; border: 1px solid #27ae60; margin-top: 4px;"><span>🥩 Sunday Rump Steak Sold:</span><b style="color: #1e8449; font-size: 16px;">${currentReportSteakCount}</b></div>`;
+            html += `<div style="display: flex; justify-content: space-between; margin-top: 4px;"><span>💵 Cash Orders:</span><b>${aggCashCount} bills ($${aggCashTotal})</b></div>`;
+            html += `<div style="display: flex; justify-content: space-between;"><span>💳 Card Orders:</span><b>${aggCardCount} bills ($${aggCardTotal})</b></div>`;
+            html += `<div style="display: flex; justify-content: space-between;"><span>💵 Bulk Cash Orders:</span><b>${aggBulkCount} bills ($${aggBulkTotal})</b></div>`;
+            if (aggServiceTotal > 0) {
+                html += `<div style="display: flex; justify-content: space-between; color: #8e44ad;"><span>🛎️ Service Charge Total:</span><b>$${aggServiceTotal}</b></div>`;
+            }
+            if (aggDiscountTotal > 0) {
+                html += `<div style="display: flex; justify-content: space-between; color: #d35400;"><span>🏷️ Discount Total:</span><b>-$${aggDiscountTotal}</b></div>`;
+            }
+            html += `<hr style="margin: 6px 0;">`;
+            html += `<div style="display: flex; justify-content: space-between; font-size: 16px;"><span>Total Sales:</span><b style="color: #c0392b;">$${roundMoney(aggCashTotal + aggCardTotal + aggBulkTotal)} (${aggCashCount + aggCardCount + aggBulkCount} orders)</b></div>`;
+
+            if (combinedLogs.length > 0) {
+                html += `<div style="margin-top: 10px;"><b>Order Log Details (${combinedLogs.length} orders):</b></div>`;
+                combinedLogs.forEach((log) => {
                     let itemsList = (log.items || []).map(it => {
                         let groupedDetails = groupAndFormatDetails(it.details);
                         let detailsStr = '';
@@ -3678,139 +4771,202 @@
                     if (log.discountAmount && Number(log.discountAmount) > 0) {
                         extraLines.push(`Discount (${log.discountRate || 0}%): -$${log.discountAmount}`);
                     }
-                    let extraInfo = extraLines.length > 0
+                    let extraNote = extraLines.length > 0
                         ? `<div style="font-size: 12px; color: #8e44ad; margin-top: 4px;">${extraLines.join(' | ')}</div>`
                         : '';
 
                     let paymentText = log.paymentType || 'Cash';
                     if (paymentText === 'Split') paymentText = formatSplitDetails(log);
 
-                    logsHtml += `
-                        <div style="background: #fff; border: 1px solid #ccc; padding: 8px; border-radius: 4px; margin-top: 6px;">
-                            <div style="display: flex; justify-content: space-between; font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 4px;">
-                                <span>[${log._dateTag}] Order #${log.orderNo || '-'} [Table ${log.tableNo || '-'}] (${log.time || '-'})</span>
-                                <span>${paymentText}: $${log.totalAmount}</span>
+                    let targetOrderNo = log.orderNo || 1;
+                    let dateTag = log._dateTag || getTodayDateKey();
+
+                    html += `
+                        <div style="background: #fff; border: 1px solid #ddd; padding: 8px 10px; border-radius: 4px; margin-top: 6px;">
+                            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 4px;">
+                                <span>Order #${targetOrderNo} [${dateTag}] [Table ${log.tableNo || '-'}] (${log.time || '-'})</span>
+                                <span style="color: #c0392b;">$${log.totalAmount} (${paymentText})</span>
                             </div>
-                            <div style="font-size: 13px; color: #444; margin-top: 6px;">${itemsList}</div>
-                            ${extraInfo}
+                            <div style="font-size: 13px; color: #444; margin-top: 4px;">
+                                ${itemsList}
+                            </div>
+                            ${extraNote}
+                            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                <button style="background: #2980b9; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="loadOrderForEditByOrderNo(${targetOrderNo}, '${dateTag}')">📥 Edit Order</button>
+                                <button style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="deletePastOrder(${targetOrderNo}, '${dateTag}')">🗑️ Delete Order</button>
+                            </div>
                         </div>
                     `;
                 });
-
-                contentBox.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bdc3c7; padding-bottom: 6px; margin-bottom: 6px;">
-                        <span style="font-weight: bold;">${headerTitleHtml}</span>
-                        ${printBtnHtml}
-                    </div>
-                    <div>Sunday Rump Steak Sold: <b style="color: #27ae60;">${aggRumpTotal} portions</b></div>
-                    <div>Cash: <b>${aggCashCount} bills</b> (<b>$${aggCashTotal}</b>)</div>
-                    <div>Card: <b>${aggCardCount} bills</b> (<b>$${aggCardTotal}</b>)</div>
-                    <div>Bulk Cash: <b>${aggBulkCount} bills</b> (<b>$${aggBulkTotal}</b>)</div>
-                    <div style="border-top: 1px solid #ccc; padding-top: 6px; margin-top: 4px;">
-                        <b>Grand Total:</b> <span style="color: #c0392b; font-size: 15px;"><b>$${totalAmt}</b> (${totalCnt} bills)</span>
-                    </div>
-                    <hr style="margin: 10px 0;">
-                    <div style="font-weight: bold;">📜 Detailed Order Logs:</div>
-                    <div style="max-height: 200px; overflow-y: auto;">
-                        ${logsHtml || '<div style="font-size: 13px; color: #777;">No order logs recorded for this period.</div>'}
-                    </div>
-                `;
             }
+
+            contentBox.innerHTML = html;
         }
 
-        function initRealtimeSync() {
+        function initFirebaseListeners() {
             if (!window.fbDB) {
-                setTimeout(initRealtimeSync, 500);
+                setTimeout(initFirebaseListeners, 200);
                 return;
             }
 
-            const activeRef = window.fbRef(window.fbDB, 'activeOrders');
-            window.fbOnValue(activeRef, (snapshot) => {
-                const data = snapshot.val();
-                activeKitchenOrders = [];
-                activeKitchenKeys = [];
-                if (data) {
-                    Object.keys(data).forEach(key => {
-                        activeKitchenKeys.push(key);
-                        activeKitchenOrders.push(data[key]);
-                    });
+            const menuConfigRef = window.fbRef(window.fbDB, 'menuConfig');
+            window.fbOnValue(menuConfigRef, (snapshot) => {
+                if (!snapshot.exists()) return;
+                const cfg = snapshot.val();
+                isRemoteMenuSync = true;
+                try {
+                    if (cfg.catalog) {
+                        menuCatalog = normalizeCatalog(cfg.catalog);
+                        localStorage.setItem('pos_menu_catalog', JSON.stringify(menuCatalog));
+                        const containerBox = document.getElementById('menu-container-box');
+                        if (containerBox) {
+                            containerBox.innerHTML = renderCategoryMenuHtml(currentMode);
+                            if (currentMode === 'sunday') updateSundayRumpBadgeUI();
+                        }
+                        if (document.getElementById('menu-manager-modal').style.display === 'flex') {
+                            renderMenuManagerList();
+                        }
+                    }
+                    if (cfg.options) {
+                        optionsConfig = normalizeOptionsConfig(cfg.options);
+                        localStorage.setItem('pos_options_config', JSON.stringify(optionsConfig));
+                        renderOptionsPanel(currentMode);
+                        if (document.getElementById('menu-manager-modal').style.display === 'flex') {
+                            renderOptionsManagerList();
+                        }
+                    }
+                    if (cfg.overridePin6 && /^\d{6}$/.test(String(cfg.overridePin6))) {
+                        overridePin6 = String(cfg.overridePin6);
+                        localStorage.setItem('pos_override_pin6', overridePin6);
+                    }
+                } finally {
+                    isRemoteMenuSync = false;
                 }
-                renderActiveKitchenOrders();
+            });
+
+            const posSettingsRef = window.fbRef(window.fbDB, 'posSettings');
+            window.fbOnValue(posSettingsRef, (snapshot) => {
+                if (!snapshot.exists()) {
+                    remoteMasterHostId = null;
+                    updateMasterHostUI();
+                    return;
+                }
+                const sData = snapshot.val();
+                remoteMasterHostId = sData.masterHostId || null;
+
+                if (remoteMasterHostId === deviceClientId) {
+                    isThisLaptopMaster = true;
+                    localStorage.setItem('pos_is_laptop_master', 'true');
+                } else if (remoteMasterHostId) {
+                    isThisLaptopMaster = false;
+                    localStorage.setItem('pos_is_laptop_master', 'false');
+                }
+
+                if (remoteMasterHostId && remoteMasterHostId !== deviceClientId) {
+                    isRemoteSettingsSync = true;
+                    try {
+                        if (typeof sData.isPassProtectionEnabled === 'boolean') {
+                            isPassProtectionEnabled = sData.isPassProtectionEnabled;
+                            localStorage.setItem('pos_pass_protect_enabled', JSON.stringify(isPassProtectionEnabled));
+                            updatePassProtectBtnUI();
+                        }
+                        if (typeof sData.isServiceChargeEnabled === 'boolean') {
+                            isServiceChargeEnabled = sData.isServiceChargeEnabled;
+                            localStorage.setItem('pos_service_charge_enabled', JSON.stringify(isServiceChargeEnabled));
+                        }
+                        if (typeof sData.serviceChargeRate === 'number' && !isNaN(sData.serviceChargeRate)) {
+                            serviceChargeRate = roundMoney(sData.serviceChargeRate);
+                            localStorage.setItem('pos_service_charge_rate', String(serviceChargeRate));
+                        }
+                        if (typeof sData.isDiscountEnabled === 'boolean') {
+                            isDiscountEnabled = sData.isDiscountEnabled;
+                            localStorage.setItem('pos_discount_enabled', JSON.stringify(isDiscountEnabled));
+                        }
+                        if (typeof sData.discountRate === 'number' && !isNaN(sData.discountRate)) {
+                            discountRate = roundMoney(sData.discountRate);
+                            localStorage.setItem('pos_discount_rate', String(discountRate));
+                        }
+                        if (typeof sData.isPrinterEnabled === 'boolean') {
+                            isPrinterEnabled = sData.isPrinterEnabled;
+                            localStorage.setItem('pos_printer_enabled', JSON.stringify(isPrinterEnabled));
+                            updatePrinterBtnUI();
+                        }
+                        updateServiceChargeBtnUI();
+                        updateDiscountBtnUI();
+                        recalculateCartTotalsUI();
+                    } finally {
+                        isRemoteSettingsSync = false;
+                    }
+                } else {
+                    updateMasterHostUI();
+                }
             });
 
             const cartRef = window.fbRef(window.fbDB, 'liveCart');
             window.fbOnValue(cartRef, (snapshot) => {
-                const remoteCart = snapshot.val();
-                isRemoteUpdate = true;
-                if (remoteCart && Array.isArray(remoteCart)) {
-                    cart = remoteCart;
-                } else {
-                    cart = [];
-                }
-                
-                let cartListHtml = '';
-                
-                cart.forEach((item, index) => {
-                    let groupedDetails = groupAndFormatDetails(item.details);
-                    let detailsHtml = '';
-                    if (groupedDetails.length > 0) {
-                        detailsHtml = groupedDetails.map(d => {
-                            let priceDisplay = d.price > 0 ? `$${d.price}` : '';
-                            return `<div class="cart-sub-detail"><span class="cart-sub-text">• ${d.text}</span><span class="cart-sub-price">${priceDisplay}</span></div>`;
-                        }).join('');
+                if (snapshot.exists()) {
+                    const fbCart = snapshot.val();
+                    if (Array.isArray(fbCart)) {
+                        isRemoteUpdate = true;
+                        cart = fbCart;
+                        isBulkOptionSelected = cart.some(it => it.isBulk);
+                        updatePaymentButtonsDisplay();
+                        updateCartUI();
+                        isRemoteUpdate = false;
                     }
-                    cartListHtml += `
-                        <div class="cart-item" onclick="editCartItemPrice(${index})">
-                            <div class="cart-item-details">
-                                <div class="cart-item-title">
-                                    <span class="cart-item-title-text">${item.title}</span>
-                                    <span class="cart-item-title-price">$${item.price}</span>
-                                </div>
-                                ${detailsHtml}
-                            </div>
-                            <div class="cart-item-right">
-                                <button class="btn-delete-item" onclick="removeCartItem(${index}, event)" title="Delete Item">✕</button>
-                            </div>
-                        </div>`;
-                });
-
-                document.getElementById('cart-list').innerHTML = cartListHtml || 'No items ordered yet';
-                recalculateCartTotalsUI();
-
-                if (cart.length === 0) {
+                } else {
+                    isRemoteUpdate = true;
+                    cart = [];
                     isBulkOptionSelected = false;
                     updatePaymentButtonsDisplay();
-                }
-
-                isRemoteUpdate = false;
-            });
-
-            const currentKey = getTodayDateKey();
-            const logsRef = window.fbRef(window.fbDB, 'orderLogs/' + currentKey);
-            window.fbOnValue(logsRef, (snapshot) => {
-                const logsVal = snapshot.val();
-                let dayLogs = logsVal ? Object.values(logsVal) : [];
-                allOrderLogs[currentKey] = dayLogs;
-                localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
-
-                dailyStats = computeStatsFromRemainingOrders(dayLogs);
-                updateDailyReportUI();
-                if (window.fbDB) {
-                    window.fbSet(window.fbRef(window.fbDB, 'dailySales/' + currentKey), dailyStats);
+                    updateCartUI();
+                    isRemoteUpdate = false;
                 }
             });
 
-            const rumpRef = window.fbRef(window.fbDB, 'sundayRumpCounts/' + currentKey);
-            window.fbOnValue(rumpRef, (snapshot) => {
-                const rumpVal = snapshot.val();
-                if (rumpVal !== null && rumpVal !== undefined) {
-                    sundayRumpCounts[currentKey] = rumpVal;
+            const activeRef = window.fbRef(window.fbDB, 'activeOrders');
+            window.fbOnValue(activeRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const dataObj = snapshot.val();
+                    activeKitchenKeys = Object.keys(dataObj);
+                    activeKitchenOrders = Object.values(dataObj);
                 } else {
-                    sundayRumpCounts[currentKey] = 0;
+                    activeKitchenKeys = [];
+                    activeKitchenOrders = [];
                 }
+                renderActiveKitchenOrders();
+            });
+
+            const logsTodayRef = window.fbRef(window.fbDB, 'orderLogs/' + todayKey);
+            window.fbOnValue(logsTodayRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const dayLogs = Object.values(snapshot.val());
+                    allOrderLogs[todayKey] = dayLogs;
+                    localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
+                    dailyStats = computeStatsFromRemainingOrders(dayLogs);
+                } else {
+                    allOrderLogs[todayKey] = [];
+                    localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
+                    dailyStats = { cashCount: 0, cashTotal: 0, cardCount: 0, cardTotal: 0, bulkCount: 0, bulkTotal: 0, serviceTotal: 0, discountTotal: 0 };
+                }
+                updateDailyReportUI();
+            });
+
+            const rumpTodayRef = window.fbRef(window.fbDB, 'sundayRumpCounts/' + todayKey);
+            window.fbOnValue(rumpTodayRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    sundayRumpCounts[todayKey] = snapshot.val() || 0;
+                } else {
+                    sundayRumpCounts[todayKey] = 0;
+                }
+                localStorage.setItem('pos_sunday_rump_counts', JSON.stringify(sundayRumpCounts));
                 updateSundayRumpBadgeUI();
             });
         }
+
+        document.addEventListener('click', function() {
+            closeHamburgerMenu();
+        });
 
         window.onload = function() {
             updateClock();
@@ -3818,21 +4974,12 @@
             updatePrinterBtnUI();
             updateServiceChargeBtnUI();
             updateDiscountBtnUI();
-            updateDailyReportUI();
-            updateSundayRumpBadgeUI();
             updateBackdateBannerUI();
-            initRealtimeSync();
             switchCategory('lunch');
-
-            document.addEventListener('click', function() {
-                closeHamburgerMenu();
-            });
-
-            document.getElementById('kitchen-order-modal').addEventListener('click', function(event) {
-                if (event.target === this) {
-                    closeKitchenModal();
-                }
-            });
+            updateDailyReportUI();
+            updatePaymentButtonsDisplay();
+            updateMasterHostUI();
+            initFirebaseListeners();
         };
     </script>
 </body>

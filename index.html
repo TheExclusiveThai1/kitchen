@@ -1676,6 +1676,10 @@
 
             if (shouldReRenderActive) {
                 renderOptionsPanel(currentMode);
+                if (selectedMenu) {
+                    if (currentMode === 'main') addToCartMain(false);
+                    else if (currentMode === 'sunday') addToCartSunday(false);
+                }
             }
 
             if (document.getElementById('menu-manager-modal').style.display === 'flex') {
@@ -2709,9 +2713,11 @@
 
             if (cat === 'main') {
                 const cookBtns = cooks.map(c => `<button class="opt-btn cook-btn" onclick="selectMainOption('cook', '${escapeHtml(c.name)}', this)">${escapeHtml(c.label || c.name)}</button>`).join('');
-                const sideBtns = sides.map(s => {
-                    const isGreek = String(s.name).toLowerCase().includes('greek');
-                    return `<button class="opt-btn side-btn" onclick="toggleMainOption('side', '${escapeHtml(s.name)}', this)" style="${isGreek ? 'grid-column: span 2; background: #e8f8f5;' : ''}">${escapeHtml(s.label || s.name)}</button>`;
+                const sideBtns = sides.map((s, idx, arr) => {
+                    const hasCustomPrice = (Number(s.price) || 0) > 0;
+                    const isLastOdd = (idx === arr.length - 1 && arr.length % 2 === 1);
+                    const styleStr = `${isLastOdd ? 'grid-column: span 2;' : ''}${hasCustomPrice ? ' background: #e8f8f5;' : ''}`;
+                    return `<button class="opt-btn side-btn" onclick="toggleMainOption('side', '${escapeHtml(s.name)}', this)" style="${styleStr}">${escapeHtml(s.label || s.name)}</button>`;
                 }).join('');
                 const extraBtns = extras.map(e => `<button class="opt-btn extra-btn" onclick="toggleExtra('${escapeHtml(e.name)}', ${Number(e.price) || 0}, this)">${escapeHtml(e.label || e.name)}</button>`).join('');
 
@@ -2737,9 +2743,11 @@
                     ${noBtnHtml}`;
             } else if (cat === 'sunday') {
                 const cookBtns = cooks.map(c => `<button class="opt-btn cook-btn" onclick="selectSundayOption('cook', '${escapeHtml(c.name)}', this)">${escapeHtml(c.label || c.name)}</button>`).join('');
-                const sideBtns = sides.map(s => {
-                    const isGreek = String(s.name).toLowerCase().includes('greek');
-                    return `<button class="opt-btn sunday-side-btn" id="sside-${escapeHtml(s.name)}" onclick="addSundayItem('side', '${escapeHtml(s.name)}', this)" style="${isGreek ? 'grid-column: span 2; background: #e8f8f5;' : ''}">${escapeHtml(s.label || s.name)}</button>`;
+                const sideBtns = sides.map((s, idx, arr) => {
+                    const hasCustomPrice = (Number(s.price) || 0) > 0;
+                    const isLastOdd = (idx === arr.length - 1 && arr.length % 2 === 1);
+                    const styleStr = `${isLastOdd ? 'grid-column: span 2;' : ''}${hasCustomPrice ? ' background: #e8f8f5;' : ''}`;
+                    return `<button class="opt-btn sunday-side-btn" id="sside-${escapeHtml(s.name)}" onclick="addSundayItem('side', '${escapeHtml(s.name)}', this)" style="${styleStr}">${escapeHtml(s.label || s.name)}</button>`;
                 }).join('');
                 const extraBtns = extras.map(e => `<button class="opt-btn extra-btn" onclick="toggleExtra('${escapeHtml(e.name)}', ${Number(e.price) || 0}, this)">${escapeHtml(e.label || e.name)}</button>`).join('');
 
@@ -2827,6 +2835,29 @@
         function getSaucePriceByName(name) {
             const found = (optionsConfig.sauces || []).find(s => String(s.name).toLowerCase() === String(name).toLowerCase());
             return found ? (Number(found.price) || 0) : 3;
+        }
+
+        function getSidePriceByName(name) {
+            const found = (optionsConfig.sides || []).find(s => String(s.name).toLowerCase() === String(name).toLowerCase());
+            if (found) return Number(found.price) || 0;
+            return String(name).toLowerCase() === 'greek salad' ? 3 : 0;
+        }
+
+        function calculateSidesExtraCost(sideNamesList, freeQuota) {
+            let cost = 0;
+            let freeSideCount = 0;
+            (sideNamesList || []).forEach(sideName => {
+                const configuredPrice = getSidePriceByName(sideName);
+                if (configuredPrice > 0) {
+                    cost += configuredPrice;
+                } else {
+                    freeSideCount += 1;
+                    if (freeSideCount > freeQuota) {
+                        cost += 5;
+                    }
+                }
+            });
+            return roundMoney(cost);
         }
 
         function openSauceModal(mode) {
@@ -3268,17 +3299,7 @@
             if (selectedCooking) details.push({ text: `Cook: ${selectedCooking}`, price: 0 });
 
             if (sundaySides.length > 0) {
-                let freeQuota = 1;
-                let greekSaladCount = 0;
-                let regularSides = [];
-
-                sundaySides.forEach(side => {
-                    if (side === 'Greek salad') greekSaladCount++;
-                    else regularSides.push(side);
-                });
-
-                let chargeableRegular = Math.max(0, regularSides.length - freeQuota);
-                let sideCost = (chargeableRegular * 5) + (greekSaladCount * 3);
+                let sideCost = calculateSidesExtraCost(sundaySides, 1);
                 extraPrice += sideCost;
 
                 let sideSummary = {};
@@ -3362,17 +3383,7 @@
             if (selectedCooking) details.push({ text: `Cook: ${selectedCooking}`, price: 0 });
 
             if (selectedSides.length > 0) {
-                let freeQuota = 2;
-                let greekSaladCount = 0;
-                let regularSides = [];
-
-                selectedSides.forEach(side => {
-                    if (side === 'Greek salad') greekSaladCount++;
-                    else regularSides.push(side);
-                });
-
-                let chargeableRegular = Math.max(0, regularSides.length - freeQuota);
-                let sideCost = (chargeableRegular * 5) + (greekSaladCount * 3);
+                let sideCost = calculateSidesExtraCost(selectedSides, 2);
                 extraPrice += sideCost;
 
                 details.push({ text: `Sides: ${selectedSides.join(', ')}`, price: sideCost });
@@ -4613,448 +4624,450 @@
 
             let rangeVal = document.getElementById('report-date-range').value;
             if (!rangeVal) {
-                contentBox.innerHTML = "<div style='color: red; text-align: center;'>กรุณาเลือกช่วงวันที่ต้องการดูรายงาน</div>";
+                contentBox.innerHTML = "<div style='color: red; text-align: center;'>กรุณาเลือกช่วงวันที่</div>";
                 return;
             }
 
-            let dates = rangeVal.split(' to ');
-            let fromDate = dates[0].trim();
-            let toDate = dates[1] ? dates[1].trim() : fromDate;
+            let parts = rangeVal.split(" to ");
+            let startStr = parts[0];
+            let endStr = parts.length > 1 ? parts[1] : parts[0];
 
-            let allSalesData = {};
-            let allLogsData = {};
-            let allRumpData = {};
+            let startDate = new Date(startStr + "T00:00:00");
+            let endDate = new Date(endStr + "T00:00:00");
 
-            if (window.fbDB) {
-                try {
-                    const salesSnap = await window.fbGet(window.fbRef(window.fbDB, 'dailySales'));
-                    if (salesSnap.exists()) allSalesData = salesSnap.val();
-
-                    const logsSnap = await window.fbGet(window.fbRef(window.fbDB, 'orderLogs'));
-                    if (logsSnap.exists()) allLogsData = logsSnap.val();
-
-                    const rumpSnap = await window.fbGet(window.fbRef(window.fbDB, 'sundayRumpCounts'));
-                    if (rumpSnap.exists()) allRumpData = rumpSnap.val();
-                } catch(e) {
-                    console.error("Error fetching report data:", e);
-                }
+            let dateKeys = [];
+            let curr = new Date(startDate);
+            while (curr <= endDate) {
+                let y = curr.getFullYear();
+                let m = String(curr.getMonth() + 1).padStart(2, '0');
+                let d = String(curr.getDate()).padStart(2, '0');
+                dateKeys.push(`${y}-${m}-${d}`);
+                curr.setDate(curr.getDate() + 1);
             }
 
-            if (allOrderLogs) {
-                Object.keys(allOrderLogs).forEach(k => {
-                    if (!allLogsData[k]) allLogsData[k] = allOrderLogs[k];
-                });
-            }
+            let aggStats = { cashCount: 0, cashTotal: 0, cardCount: 0, cardTotal: 0, bulkCount: 0, bulkTotal: 0, serviceTotal: 0, discountTotal: 0 };
+            let aggRumpTotal = 0;
+            let combinedLogs = [];
 
-            let dateKeys = Object.keys(allLogsData).filter(k => k >= fromDate && k <= toDate);
-            Object.keys(allSalesData).forEach(k => {
-                if (k >= fromDate && k <= toDate && !dateKeys.includes(k)) {
-                    dateKeys.push(k);
-                }
-            });
-            Object.keys(allRumpData).forEach(k => {
-                if (k >= fromDate && k <= toDate && !dateKeys.includes(k)) {
-                    dateKeys.push(k);
-                }
-            });
-            dateKeys.sort();
+            for (let key of dateKeys) {
+                let dayLogs = allOrderLogs[key] || [];
 
-            let totalCashCount = 0, totalCashAmt = 0;
-            let totalCardCount = 0, totalCardAmt = 0;
-            let totalBulkCount = 0, totalBulkAmt = 0;
-            let totalServiceAmt = 0, totalDiscountAmt = 0;
-            let totalRumpCount = 0;
-            let ordersHtml = '';
-            let steakOrdersHtml = '';
-            let runningSteakNumber = 0;
-            currentReportSteakLogs = [];
-
-            let searchQuery = String(document.getElementById('report-search-input') ? document.getElementById('report-search-input').value : '').trim().toLowerCase();
-            let searchMatchesHtml = '';
-            let searchTotalQty = 0;
-            let searchTotalRevenue = 0;
-
-            dateKeys.forEach(dKey => {
-                let logsRaw = allLogsData[dKey];
-                let logsArr = logsRaw ? Object.values(logsRaw) : [];
-
-                if (logsArr.length > 0) {
-                    let s = computeStatsFromRemainingOrders(logsArr);
-                    totalCashCount += s.cashCount;
-                    totalCashAmt = roundMoney(totalCashAmt + s.cashTotal);
-                    totalCardCount += s.cardCount;
-                    totalCardAmt = roundMoney(totalCardAmt + s.cardTotal);
-                    totalBulkCount += s.bulkCount;
-                    totalBulkAmt = roundMoney(totalBulkAmt + s.bulkTotal);
-                    totalServiceAmt = roundMoney(totalServiceAmt + s.serviceTotal);
-                    totalDiscountAmt = roundMoney(totalDiscountAmt + s.discountTotal);
-                } else {
-                    let s = allSalesData[dKey];
-                    if (s) {
-                        totalCashCount += Number(s.cashCount || 0);
-                        totalCashAmt = roundMoney(totalCashAmt + Number(s.cashTotal || 0));
-                        totalCardCount += Number(s.cardCount || 0);
-                        totalCardAmt = roundMoney(totalCardAmt + Number(s.cardTotal || 0));
-                        totalBulkCount += Number(s.bulkCount || 0);
-                        totalBulkAmt = roundMoney(totalBulkAmt + Number(s.bulkTotal || 0));
-                        totalServiceAmt = roundMoney(totalServiceAmt + Number(s.serviceTotal || 0));
-                        totalDiscountAmt = roundMoney(totalDiscountAmt + Number(s.discountTotal || 0));
-                    }
-                }
-
-                let rumpFromOrders = 0;
-                logsArr.forEach(ord => {
-                    (ord.items || []).forEach(it => {
-                        if (String(it.title || '').toLowerCase() === 'rump steak') {
-                            rumpFromOrders += 1;
+                if (window.fbDB) {
+                    try {
+                        const logsSnap = await window.fbGet(window.fbRef(window.fbDB, 'orderLogs/' + key));
+                        if (logsSnap.exists()) {
+                            dayLogs = Object.values(logsSnap.val());
                         }
-                    });
-                });
-                let rCount = (logsArr.length > 0) ? rumpFromOrders : (Number(allRumpData[dKey]) || 0);
-                totalRumpCount += rCount;
+                    } catch(e) { console.error(e); }
+                }
 
-                logsArr.sort((a, b) => (a.orderNo || 0) - (b.orderNo || 0));
+                let dayCalculatedStats = computeStatsFromRemainingOrders(dayLogs);
+                aggStats.cashCount += dayCalculatedStats.cashCount;
+                aggStats.cashTotal = roundMoney(aggStats.cashTotal + dayCalculatedStats.cashTotal);
+                aggStats.cardCount += dayCalculatedStats.cardCount;
+                aggStats.cardTotal = roundMoney(aggStats.cardTotal + dayCalculatedStats.cardTotal);
+                aggStats.bulkCount += dayCalculatedStats.bulkCount;
+                aggStats.bulkTotal = roundMoney(aggStats.bulkTotal + dayCalculatedStats.bulkTotal);
+                aggStats.serviceTotal = roundMoney(aggStats.serviceTotal + dayCalculatedStats.serviceTotal);
+                aggStats.discountTotal = roundMoney(aggStats.discountTotal + dayCalculatedStats.discountTotal);
 
-                logsArr.forEach(ord => {
-                    let itemsSummary = (ord.items || []).map(it => {
-                        let groupedDetails = groupAndFormatDetails(it.details);
-                        let detailsStr = '';
-                        if (groupedDetails.length > 0) detailsStr = ' (' + groupedDetails.map(d => d.text).join(', ') + ')';
-                        return `• ${it.title}${detailsStr} ($${it.price})`;
-                    }).join('<br>');
-
-                    let pTypeDisplay = ord.paymentType || 'Cash';
-                    if (pTypeDisplay === 'Split') pTypeDisplay = formatSplitDetails(ord);
-
-                    let svcNote = (ord.serviceChargeAmount && Number(ord.serviceChargeAmount) > 0) ? ` [Svc +$${ord.serviceChargeAmount}]` : '';
-                    let discNote = (ord.discountAmount && Number(ord.discountAmount) > 0) ? ` [Disc -$${ord.discountAmount}]` : '';
-
-                    ordersHtml += `
-                        <div style="background: #fff; border: 1px solid #ddd; padding: 8px; border-radius: 4px; margin-bottom: 6px; font-size: 13px;">
-                            <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2c3e50;">
-                                <span>[${dKey}] Order #${ord.orderNo || '-'} (Table ${ord.tableNo || '-'}) - ${ord.time || ''}</span>
-                                <span style="color: #c0392b;">$${ord.totalAmount} (${pTypeDisplay})${svcNote}${discNote}</span>
-                            </div>
-                            <div style="color: #555; margin-top: 4px;">${itemsSummary}</div>
-                        </div>
-                    `;
-
-                    let steakItemsInOrder = (ord.items || []).filter(it => String(it.title || '').toLowerCase() === 'rump steak');
+                dayLogs.sort((a, b) => (a.orderNo || 0) - (b.orderNo || 0));
+                let runningSteakNum = 0;
+                dayLogs.forEach(log => {
+                    let steakItemsInOrder = (log.items || []).filter(it => String(it.title || '').toLowerCase() === 'rump steak');
                     if (steakItemsInOrder.length > 0) {
-                        let perOrderSteakCount = steakItemsInOrder.length;
-                        runningSteakNumber += perOrderSteakCount;
-                        let currentRunningNo = runningSteakNumber;
+                        runningSteakNum += steakItemsInOrder.length;
+                        log._steakRunningNum = runningSteakNum;
+                    }
+                    log.dateStr = key;
+                    combinedLogs.push(log);
+                });
 
-                        let steakDetailsHtml = steakItemsInOrder.map((st, idx) => {
-                            let grp = groupAndFormatDetails(st.details);
-                            let optsTxt = grp.length > 0 ? grp.map(d => d.text).join(', ') : 'Plain / Standard';
-                            let itemNo = currentRunningNo - perOrderSteakCount + idx + 1;
-                            return `<div style="margin-top: 3px; padding-left: 8px; color: #2c3e50;">🥩 Portion <b>#${itemNo}</b>: ${optsTxt} <span style="color:#1e8449; font-weight:bold;">($${st.price || 7})</span></div>`;
-                        }).join('');
+                aggRumpTotal += runningSteakNum;
+            }
 
-                        let steakLogIdx = currentReportSteakLogs.length;
-                        currentReportSteakLogs.push({
-                            orderNo: ord.orderNo || '-',
-                            tableNo: ord.tableNo || '-',
-                            time: ord.time || '',
-                            dateKey: dKey,
-                            runningCount: currentRunningNo,
-                            portionCount: perOrderSteakCount,
-                            steakItems: steakItemsInOrder
+            let dateDisplayText = (startStr === endStr) ? startStr : `${startStr} to ${endStr}`;
+            currentReportSteakCount = aggRumpTotal;
+            currentReportDateLabel = dateDisplayText;
+
+            if (reportViewMode === 'search') {
+                let searchQuery = String(document.getElementById('report-search-input').value || '').trim().toLowerCase();
+                let summaryMap = {};
+                let matchedOrdersHtml = '';
+                let totalMatchedQty = 0;
+                let totalMatchedRevenue = 0;
+
+                combinedLogs.forEach((log) => {
+                    let matchedItems = (log.items || []).filter(it => {
+                        if (!searchQuery) return true;
+                        let titleMatch = String(it.title || '').toLowerCase().includes(searchQuery);
+                        let detailMatch = (it.details || []).some(d => String(d.text || '').toLowerCase().includes(searchQuery));
+                        return titleMatch || detailMatch;
+                    });
+
+                    if (matchedItems.length > 0) {
+                        matchedItems.forEach(it => {
+                            let itemName = it.title || 'Unknown Item';
+                            if (!summaryMap[itemName]) summaryMap[itemName] = { count: 0, totalSales: 0 };
+                            summaryMap[itemName].count += 1;
+                            summaryMap[itemName].totalSales = roundMoney(summaryMap[itemName].totalSales + (Number(it.price) || 0));
+                            totalMatchedQty += 1;
+                            totalMatchedRevenue = roundMoney(totalMatchedRevenue + (Number(it.price) || 0));
                         });
 
-                        steakOrdersHtml += `
-                            <div style="background: #f4fbf7; border: 1px solid #27ae60; padding: 8px 10px; border-radius: 5px; margin-bottom: 6px; font-size: 13px;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; border-bottom: 1px dashed #a9dfbf; padding-bottom: 4px;">
-                                    <span style="color: #1e8449;">[${dKey}] Order #${ord.orderNo || '-'} | Table ${ord.tableNo || '-'} (${ord.time || ''})</span>
-                                    <div style="display: flex; align-items: center; gap: 6px;">
-                                        <span style="background: #27ae60; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px;">+${perOrderSteakCount} (Run #${currentRunningNo})</span>
-                                        <button onclick="printSteakOrderSlip(${steakLogIdx})" style="background: #e67e22; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;">🖨️ Print</button>
-                                    </div>
+                        let itemsHtml = matchedItems.map(it => {
+                            let groupedDetails = groupAndFormatDetails(it.details);
+                            let detailsStr = groupedDetails.length > 0 ? ' (' + groupedDetails.map(d => d.text).join(', ') + ')' : '';
+                            return `• <b>${it.title}</b>${detailsStr} - $${it.price}`;
+                        }).join('<br>');
+
+                        let paymentText = log.paymentType || 'Cash';
+                        if (paymentText === 'Split') paymentText = formatSplitDetails(log);
+
+                        matchedOrdersHtml += `
+                            <div style="background: #fff; border: 1px solid #bdc3c7; padding: 8px 10px; border-radius: 5px; margin-top: 6px; font-size: 13px;">
+                                <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2c3e50; border-bottom: 1px solid #eee; padding-bottom: 3px;">
+                                    <span>📅 ${log.dateStr} | Order #${log.orderNo || '-'} (Table ${log.tableNo || '-'}) - ${log.time || '-'}</span>
+                                    <span style="color: #2980b9;">${paymentText}</span>
                                 </div>
-                                ${steakDetailsHtml}
+                                <div style="margin-top: 4px; color: #333;">${itemsHtml}</div>
                             </div>
                         `;
                     }
-
-                    if (reportViewMode === 'search' && searchQuery !== '') {
-                        let matchedItems = (ord.items || []).filter(it => {
-                            let titleMatch = String(it.title || '').toLowerCase().includes(searchQuery);
-                            let detailMatch = (it.details || []).some(d => String(d.text || '').toLowerCase().includes(searchQuery));
-                            return titleMatch || detailMatch;
-                        });
-
-                        if (matchedItems.length > 0) {
-                            let matchedListHtml = matchedItems.map(mIt => {
-                                searchTotalQty += 1;
-                                searchTotalRevenue = roundMoney(searchTotalRevenue + (Number(mIt.price) || 0));
-                                let grp = groupAndFormatDetails(mIt.details);
-                                let optsStr = grp.length > 0 ? ' — ' + grp.map(d => d.text).join(', ') : '';
-                                return `<div style="margin-top: 3px; padding-left: 8px; color: #2c3e50;">• <b>${mIt.title}</b>${optsStr} <span style="color:#c0392b; font-weight:bold;">($${mIt.price || 0})</span></div>`;
-                            }).join('');
-
-                            searchMatchesHtml += `
-                                <div style="background: #f8f9fa; border-left: 4px solid #2980b9; border-top: 1px solid #e1e4e8; border-right: 1px solid #e1e4e8; border-bottom: 1px solid #e1e4e8; padding: 7px 10px; border-radius: 4px; margin-bottom: 6px; font-size: 13px;">
-                                    <div style="display: flex; justify-content: space-between; font-weight: bold; color: #1f618d;">
-                                        <span>[${dKey}] Order #${ord.orderNo || '-'} | Table ${ord.tableNo || '-'} (${ord.time || ''})</span>
-                                        <span style="color: #7f8c8d; font-size: 12px;">${ord.paymentType || 'Cash'}</span>
-                                    </div>
-                                    ${matchedListHtml}
-                                </div>
-                            `;
-                        }
-                    }
                 });
-            });
 
-            let grandTotalCount = totalCashCount + totalCardCount + totalBulkCount;
-            let grandTotalAmt = roundMoney(totalCashAmt + totalCardAmt + totalBulkAmt);
-            let dateText = fromDate === toDate ? fromDate : `${fromDate} ถึง ${toDate}`;
-            currentReportSteakCount = totalRumpCount;
-            currentReportDateLabel = dateText;
+                let sortedSummaryKeys = Object.keys(summaryMap).sort((a, b) => summaryMap[b].count - summaryMap[a].count);
+                let summaryListHtml = '';
+                sortedSummaryKeys.forEach(menuName => {
+                    let s = summaryMap[menuName];
+                    summaryListHtml += `
+                        <div style="display: flex; justify-content: space-between; padding: 5px 8px; border-bottom: 1px solid #ecf0f1; font-size: 14px;">
+                            <span style="font-weight: bold; color: #2c3e50;">${menuName}</span>
+                            <span><b style="color: #27ae60;">${s.count} จาน</b> ($${s.totalSales})</span>
+                        </div>
+                    `;
+                });
 
-            lastReportPrintData = {
-                dateText: dateText,
-                rumpTotal: totalRumpCount,
-                cashCount: totalCashCount,
-                cashTotal: totalCashAmt,
-                cardCount: totalCardCount,
-                cardTotal: totalCardAmt,
-                bulkCount: totalBulkCount,
-                bulkTotal: totalBulkAmt,
-                grandTotalCnt: grandTotalCount,
-                grandTotalAmt: grandTotalAmt
-            };
-
-            let summaryHeaderHtml = `
-                <div style="font-weight: bold; font-size: 15px; color: #2980b9; border-bottom: 1px solid #ccc; padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
-                    <span>📊 สรุปยอดขาย (${dateText})</span>
-                    <button onclick="printReportSummary()" style="background: #e67e22; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer;">🖨️ Print Report</button>
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>💵 Cash (${totalCashCount}):</span><b>$${totalCashAmt}</b></div>
-                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>💳 Card (${totalCardCount}):</span><b>$${totalCardAmt}</b></div>
-                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>💵 Bulk Cash (${totalBulkCount}):</span><b>$${totalBulkAmt}</b></div>
-                ${totalServiceAmt > 0 ? `<div style="display: flex; justify-content: space-between; font-size: 14px; color: #8e44ad;"><span>🛎️ Service Charge:</span><b>+$${totalServiceAmt}</b></div>` : ''}
-                ${totalDiscountAmt > 0 ? `<div style="display: flex; justify-content: space-between; font-size: 14px; color: #d35400;"><span>🏷️ Discount:</span><b>-$${totalDiscountAmt}</b></div>` : ''}
-                <div style="display: flex; justify-content: space-between; font-size: 15px; border-top: 1px dashed #ccc; padding-top: 6px; margin-top: 4px; font-weight: bold;">
-                    <span>Total (${grandTotalCount}):</span>
-                    <span style="color: #c0392b; font-size: 16px;">$${grandTotalAmt}</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 15px; background: #e8f8f5; padding: 8px 10px; border-radius: 4px; border: 1px solid #27ae60; margin-top: 6px;">
-                    <span style="color: #1e8449; font-weight: bold;">🥩 Sunday Rump Steak ($7) Sold:</span>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <b style="color: #1e8449; font-size: 17px;">${totalRumpCount} portions</b>
-                        <button onclick="printOnlySundayRumpCount()" style="background: #27ae60; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;">🖨️ Print Steak</button>
+                let filterLabel = searchQuery ? `คำค้นหา: "${searchQuery}"` : 'รายการที่ขายทั้งหมดในช่วงวันที่เลือก';
+                contentBox.innerHTML = `
+                    <div style="font-weight: bold; color: #2c3e50; font-size: 15px;">🔍 รายงานเมนูที่ขายได้ (${dateDisplayText})</div>
+                    <div style="font-size: 13px; color: #2980b9; font-weight: bold;">${filterLabel} — รวมทั้งหมด ${totalMatchedQty} รายการ ($${totalMatchedRevenue})</div>
+                    <div style="background: #fff; border: 1px solid #2980b9; border-radius: 5px; max-height: 165px; overflow-y: auto; margin-top: 4px;">
+                        ${summaryListHtml || '<div style="text-align: center; color: #777; padding: 12px;">ไม่พบรายการที่ค้นหาในช่วงวันที่เลือก</div>'}
                     </div>
-                </div>
-            `;
+                    <div style="font-weight: bold; color: #2c3e50; margin-top: 8px; font-size: 14px;">🧾 รายละเอียดบิลที่พบ:</div>
+                    <div style="max-height: 210px; overflow-y: auto; padding-right: 4px;">
+                        ${matchedOrdersHtml || '<div style="text-align: center; color: #777; padding: 10px;">ไม่มีบิลที่ตรงกับเงื่อนไข</div>'}
+                    </div>
+                `;
+                return;
+            }
 
             if (reportViewMode === 'steak') {
-                contentBox.innerHTML = `
-                    <div style="background: #e8f8f5; border: 2px solid #27ae60; padding: 10px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <div style="font-size: 15px; font-weight: bold; color: #1e8449;">🥩 Sunday Rump Steak ($7) Summary</div>
-                            <div style="font-size: 12px; color: #555;">ช่วงวันที่: ${dateText}</div>
-                        </div>
-                        <div style="text-align: right;">
-                            <div style="font-size: 20px; font-weight: bold; color: #1e8449;">${totalRumpCount} ที่</div>
-                            <div style="font-size: 12px; color: #27ae60; font-weight: bold;">ยอดขาย Rump: $${totalRumpCount * 7}</div>
-                        </div>
-                    </div>
-                    <div style="font-weight: bold; font-size: 14px; color: #2c3e50; margin-top: 6px;">📋 รายการบิลที่มี Rump steak (${currentReportSteakLogs.length} บิล):</div>
-                    <div style="max-height: 240px; overflow-y: auto; margin-top: 4px;">
-                        ${steakOrdersHtml || '<div style="font-size: 13px; color: #777; text-align: center; padding: 12px;">ไม่พบรายการ Rump steak ในช่วงวันที่เลือก</div>'}
-                    </div>
-                `;
-            } else if (reportViewMode === 'search') {
-                let searchSummaryHtml = searchQuery === ''
-                    ? `<div style="font-size: 13px; color: #555; background: #eaf2f8; padding: 8px 10px; border-radius: 4px;">พิมพ์ชื่อเมนูด้านบนเพื่อค้นหายอดขายและรายการบิลในช่วงวันที่ ${dateText}</div>`
-                    : `<div style="background: #eaf2f8; border: 1px solid #2980b9; padding: 8px 12px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 14px; font-weight: bold; color: #1f618d;">🔍 "${escapeHtml(searchQuery)}" (${dateText})</span>
-                        <span style="font-size: 14px; font-weight: bold; color: #c0392b;">ขายได้ ${searchTotalQty} รายการ | $${searchTotalRevenue}</span>
-                    </div>`;
+                currentReportSteakLogs = [];
+                let steakOrdersHtml = '';
+                combinedLogs.forEach((log) => {
+                    let steakItemsInOrder = (log.items || []).filter(it => String(it.title || '').toLowerCase() === 'rump steak');
+                    if (steakItemsInOrder.length > 0) {
+                        let sIdx = currentReportSteakLogs.length;
+                        currentReportSteakLogs.push({
+                            orderNo: log.orderNo || '-',
+                            tableNo: log.tableNo || '-',
+                            time: log.time || '-',
+                            dateStr: log.dateStr,
+                            steakItems: steakItemsInOrder,
+                            runningCount: log._steakRunningNum
+                        });
+
+                        let itemsDesc = steakItemsInOrder.map(it => {
+                            let groupedDetails = groupAndFormatDetails(it.details);
+                            let detailsStr = groupedDetails.length > 0 ? ' (' + groupedDetails.map(d => d.text).join(', ') + ')' : '';
+                            return `• ${it.title}${detailsStr} - $${it.price}`;
+                        }).join('<br>');
+
+                        steakOrdersHtml += `
+                            <div style="background: #fff; border: 1px solid #27ae60; padding: 8px 10px; border-radius: 5px; margin-top: 6px; font-size: 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #1e8449; border-bottom: 1px solid #eee; padding-bottom: 4px;">
+                                    <span>📅 ${log.dateStr} | Order #${log.orderNo || '-'} (Table ${log.tableNo || '-'}) - ${log.time || '-'}</span>
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <span>+${steakItemsInOrder.length} (รวม #${log._steakRunningNum})</span>
+                                        <button onclick="printSteakOrderSlip(${sIdx})" style="background: #e67e22; color: white; border: none; padding: 3px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; cursor: pointer;">🖨️ Print</button>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 4px; color: #333; font-size: 13px;">${itemsDesc}</div>
+                            </div>
+                        `;
+                    }
+                });
 
                 contentBox.innerHTML = `
-                    ${searchSummaryHtml}
-                    <div style="max-height: 260px; overflow-y: auto; margin-top: 6px;">
-                        ${searchQuery === '' ? '' : (searchMatchesHtml || '<div style="font-size: 13px; color: #777; text-align: center; padding: 12px;">ไม่พบเมนูที่ตรงกับคำค้นหาในช่วงวันที่เลือก</div>')}
+                    <div style="background: #e8f8f5; border: 2px solid #27ae60; padding: 15px; border-radius: 6px; text-align: center;">
+                        <div style="font-size: 15px; font-weight: bold; color: #1e8449;">🥩 Sunday Special - Rump Steak ($7)</div>
+                        <div style="font-size: 13px; color: #555; margin-top: 2px;">วันที่: ${dateDisplayText}</div>
+                        <div style="font-size: 40px; font-weight: bold; color: #c0392b; margin: 8px 0;">${aggRumpTotal} <span style="font-size: 18px; color: #2c3e50;">จาน</span></div>
+                        <button onclick="printOnlySundayRumpCount()" style="background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 4px;">🖨️ พิมพ์เฉพาะยอดจำนวนสเต็ก (${aggRumpTotal})</button>
+                    </div>
+                    <div style="font-weight: bold; color: #2c3e50; margin-top: 8px; font-size: 14px;">📋 รายละเอียดบิลที่สั่ง Rump Steak ($7):</div>
+                    <div style="max-height: 220px; overflow-y: auto; padding-right: 4px;">
+                        ${steakOrdersHtml || '<div style="text-align: center; color: #777; padding: 15px;">ยังไม่มีรายการสั่ง Rump Steak ($7) ในช่วงวันที่เลือก</div>'}
                     </div>
                 `;
-            } else {
-                contentBox.innerHTML = `
-                    ${summaryHeaderHtml}
-                    <div style="font-weight: bold; font-size: 14px; color: #2c3e50; margin-top: 8px;">📜 Order Details (${dateText}):</div>
-                    <div style="max-height: 200px; overflow-y: auto; margin-top: 4px;">
-                        ${ordersHtml || '<div style="font-size: 13px; color: #777; text-align: center; padding: 10px;">No orders found for selected dates.</div>'}
-                    </div>
-                `;
+                return;
             }
+
+            let grandTotalCount = aggStats.cashCount + aggStats.cardCount + aggStats.bulkCount;
+            let grandTotalSales = roundMoney(aggStats.cashTotal + aggStats.cardTotal + aggStats.bulkTotal);
+
+            lastReportPrintData = {
+                dateText: dateDisplayText,
+                rumpTotal: aggRumpTotal,
+                cashCount: aggStats.cashCount,
+                cashTotal: aggStats.cashTotal,
+                cardCount: aggStats.cardCount,
+                cardTotal: aggStats.cardTotal,
+                bulkCount: aggStats.bulkCount,
+                bulkTotal: aggStats.bulkTotal,
+                serviceTotal: aggStats.serviceTotal,
+                discountTotal: aggStats.discountTotal,
+                grandTotalCnt: grandTotalCount,
+                grandTotalAmt: grandTotalSales
+            };
+
+            let svcReportLine = aggStats.serviceTotal > 0
+                ? `<div style="display: flex; justify-content: space-between; color: #8e44ad; font-weight: bold;"><span>🛎️ Service Charge Included:</span><b>$${aggStats.serviceTotal}</b></div>`
+                : '';
+
+            let discReportLine = aggStats.discountTotal > 0
+                ? `<div style="display: flex; justify-content: space-between; color: #d35400; font-weight: bold;"><span>🏷️ Discount Applied:</span><b>-$${aggStats.discountTotal}</b></div>`
+                : '';
+
+            let html = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: bold; color: #2c3e50;">📅 Report Date: ${dateDisplayText}</span>
+                    <button style="background: #27ae60; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; font-family: 'Calibri', Arial, sans-serif;" onclick="printReportSummary()">🖨️ Print Summary</button>
+                </div>
+                <div style="background: #e8f8f5; border: 1px solid #27ae60; padding: 8px 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; color: #1e8449; font-weight: bold;">
+                    <span>🥩 Sunday Special - Rump Steak Sold:</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 16px;">${aggRumpTotal} portions</span>
+                        <button onclick="printOnlySundayRumpCount()" style="background: #1e8449; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: pointer;">🖨️ พิมพ์ยอดสเต็ก</button>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between;"><span>💵 Cash (${aggStats.cashCount} bills):</span><b>$${aggStats.cashTotal}</b></div>
+                <div style="display: flex; justify-content: space-between;"><span>💳 Card (${aggStats.cardCount} bills):</span><b>$${aggStats.cardTotal}</b></div>
+                <div style="display: flex; justify-content: space-between;"><span>💵 Bulk Cash (${aggStats.bulkCount} bills):</span><b>$${aggStats.bulkTotal}</b></div>
+                ${svcReportLine}
+                ${discReportLine}
+                <div style="display: flex; justify-content: space-between; border-top: 1px solid #ccc; padding-top: 6px; font-size: 16px; color: #c0392b;"><span><b>Grand Total (${grandTotalCount} bills):</b></span><b>$${grandTotalSales}</b></div>
+                <hr style="margin: 8px 0;">
+                <div style="font-weight: bold; color: #2c3e50;">📋 Order History Log (แก้ไข/ลบบิลย้อนหลังได้):</div>
+                <div style="max-height: 220px; overflow-y: auto; padding-right: 4px;">
+            `;
+
+            combinedLogs.forEach((log) => {
+                let itemsList = (log.items || []).map(it => {
+                    let groupedDetails = groupAndFormatDetails(it.details);
+                    let detailsStr = '';
+                    if (groupedDetails.length > 0) detailsStr = ' (' + groupedDetails.map(d => d.text).join(', ') + ')';
+                    return `• ${it.title}${detailsStr} - $${it.price}`;
+                }).join('<br>');
+
+                let extraParts = [];
+                if (log.serviceChargeAmount && Number(log.serviceChargeAmount) > 0) {
+                    extraParts.push(`Service (${log.serviceChargeRate || 0}%): +$${log.serviceChargeAmount}`);
+                }
+                if (log.discountAmount && Number(log.discountAmount) > 0) {
+                    extraParts.push(`Discount (${log.discountRate || 0}%): -$${log.discountAmount}`);
+                }
+                let extraLine = extraParts.length > 0
+                    ? `<div style="font-size: 12px; color: #8e44ad; margin-top: 2px;">${extraParts.join(' | ')}</div>`
+                    : '';
+
+                let paymentText = log.paymentType || 'Cash';
+                if (paymentText === 'Split') paymentText = formatSplitDetails(log);
+
+                let ordNo = log.orderNo || 1;
+                let dStr = log.dateStr || getTodayDateKey();
+
+                html += `
+                    <div style="background: #fff; border: 1px solid #ddd; padding: 8px; border-radius: 4px; margin-top: 6px;">
+                        <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2980b9;">
+                            <span>[${dStr}] Order #${ordNo} (Table ${log.tableNo || '-'}) - ${log.time || '-'}</span>
+                            <span>$${log.totalAmount} (${paymentText})</span>
+                        </div>
+                        <div style="font-size: 13px; color: #555; margin-top: 4px;">${itemsList}</div>
+                        ${extraLine}
+                        <div style="display: flex; gap: 6px; margin-top: 6px;">
+                            <button style="background: #2980b9; color: white; border: none; padding: 5px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; flex: 1;" onclick="loadOrderForEditByOrderNo(${ordNo}, '${dStr}')">📥 Load to Cart (Edit)</button>
+                            <button style="background: #e74c3c; color: white; border: none; padding: 5px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; flex: 1;" onclick="deletePastOrder(${ordNo}, '${dStr}')">🗑️ Delete Order</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            if (combinedLogs.length === 0) html += `<div style="font-size: 14px; color: #777; text-align: center; padding: 10px;">No transactions recorded for selected date range.</div>`;
+            contentBox.innerHTML = html;
         }
 
-        function initFirebaseListeners() {
-            const checkFB = setInterval(() => {
-                if (window.fbDB) {
-                    clearInterval(checkFB);
-                    
-                    let currentToday = getTodayDateKey();
+        function setupFirebaseRealtimeListeners() {
+            if (!window.fbDB) {
+                setTimeout(setupFirebaseRealtimeListeners, 200);
+                return;
+            }
 
-                    const menuCfgRef = window.fbRef(window.fbDB, 'menuConfig');
-                    window.fbOnValue(menuCfgRef, (snapshot) => {
-                        if (snapshot.exists()) {
-                            const cfg = snapshot.val();
-                            isRemoteMenuSync = true;
-                            if (cfg.catalog) {
-                                menuCatalog = normalizeCatalog(cfg.catalog);
-                                localStorage.setItem('pos_menu_catalog', JSON.stringify(menuCatalog));
-                                const containerBox = document.getElementById('menu-container-box');
-                                if (containerBox) {
-                                    containerBox.innerHTML = renderCategoryMenuHtml(currentMode);
-                                    if (currentMode === 'sunday') updateSundayRumpBadgeUI();
-                                }
-                                if (document.getElementById('menu-manager-modal').style.display === 'flex') {
-                                    renderMenuManagerList();
-                                }
-                            }
-                            if (cfg.options) {
-                                optionsConfig = normalizeOptionsConfig(cfg.options);
-                                localStorage.setItem('pos_options_config', JSON.stringify(optionsConfig));
-                                renderOptionsPanel(currentMode);
-                                if (document.getElementById('menu-manager-modal').style.display === 'flex') {
-                                    renderOptionsManagerList();
-                                }
-                            }
-                            if (cfg.overridePin6) {
-                                overridePin6 = String(cfg.overridePin6);
-                                localStorage.setItem('pos_override_pin6', overridePin6);
-                            }
-                            isRemoteMenuSync = false;
-                        } else {
-                            window.fbSet(menuCfgRef, {
-                                catalog: menuCatalog,
-                                options: optionsConfig,
-                                overridePin6: overridePin6
-                            });
-                        }
-                        updateMasterHostUI();
-                    });
+            const currentTodayKey = getTodayDateKey();
 
-                    const settingsRef = window.fbRef(window.fbDB, 'posSettings');
-                    window.fbOnValue(settingsRef, (snapshot) => {
-                        if (snapshot.exists()) {
-                            const s = snapshot.val();
-                            remoteMasterHostId = s.masterHostId || null;
+            const cartRef = window.fbRef(window.fbDB, 'liveCart');
+            window.fbOnValue(cartRef, (snapshot) => {
+                const data = snapshot.val();
+                isRemoteUpdate = true;
+                cart = data ? data : [];
+                updateCartUI();
+                isBulkOptionSelected = cart.some(it => it.isBulk);
+                updatePaymentButtonsDisplay();
+                isRemoteUpdate = false;
+            });
 
-                            if (remoteMasterHostId && remoteMasterHostId !== deviceClientId) {
-                                isRemoteSettingsSync = true;
-                                if (typeof s.isPassProtectionEnabled === 'boolean') {
-                                    isPassProtectionEnabled = s.isPassProtectionEnabled;
-                                    localStorage.setItem('pos_pass_protect_enabled', JSON.stringify(isPassProtectionEnabled));
-                                }
-                                if (typeof s.isServiceChargeEnabled === 'boolean') {
-                                    isServiceChargeEnabled = s.isServiceChargeEnabled;
-                                    localStorage.setItem('pos_service_charge_enabled', JSON.stringify(isServiceChargeEnabled));
-                                }
-                                if (s.serviceChargeRate !== undefined && !isNaN(Number(s.serviceChargeRate))) {
-                                    serviceChargeRate = roundMoney(s.serviceChargeRate);
-                                    localStorage.setItem('pos_service_charge_rate', String(serviceChargeRate));
-                                }
-                                if (typeof s.isDiscountEnabled === 'boolean') {
-                                    isDiscountEnabled = s.isDiscountEnabled;
-                                    localStorage.setItem('pos_discount_enabled', JSON.stringify(isDiscountEnabled));
-                                }
-                                if (s.discountRate !== undefined && !isNaN(Number(s.discountRate))) {
-                                    discountRate = roundMoney(s.discountRate);
-                                    localStorage.setItem('pos_discount_rate', String(discountRate));
-                                }
-                                if (typeof s.isPrinterEnabled === 'boolean') {
-                                    isPrinterEnabled = s.isPrinterEnabled;
-                                    localStorage.setItem('pos_printer_enabled', JSON.stringify(isPrinterEnabled));
-                                }
-                                updatePassProtectBtnUI();
-                                updateServiceChargeBtnUI();
-                                updateDiscountBtnUI();
-                                updatePrinterBtnUI();
-                                recalculateCartTotalsUI();
-                                isRemoteSettingsSync = false;
-                            }
-                        }
-                        updateMasterHostUI();
-                    });
+            const todayOrdersRef = window.fbRef(window.fbDB, 'orderLogs/' + currentTodayKey);
+            window.fbOnValue(todayOrdersRef, (snapshot) => {
+                const valObj = snapshot.val();
+                let logs = valObj ? Object.values(valObj) : [];
+                allOrderLogs[currentTodayKey] = logs;
+                localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
 
-                    const cartRef = window.fbRef(window.fbDB, 'liveCart');
-                    window.fbOnValue(cartRef, (snapshot) => {
-                        if (snapshot.exists()) {
-                            isRemoteUpdate = true;
-                            cart = snapshot.val() || [];
-                            updateCartUI();
-                            isRemoteUpdate = false;
-                        } else {
-                            isRemoteUpdate = true;
-                            cart = [];
-                            updateCartUI();
-                            isRemoteUpdate = false;
-                        }
-                    });
+                let liveCalculatedStats = computeStatsFromRemainingOrders(logs);
+                dailyStats = liveCalculatedStats;
+                updateDailyReportUI();
+            });
 
-                    const activeRef = window.fbRef(window.fbDB, 'activeOrders');
-                    window.fbOnValue(activeRef, (snapshot) => {
-                        activeKitchenOrders = [];
-                        activeKitchenKeys = [];
-                        if (snapshot.exists()) {
-                            let valObj = snapshot.val();
-                            Object.keys(valObj).forEach(key => {
-                                activeKitchenOrders.push(valObj[key]);
-                                activeKitchenKeys.push(key);
-                            });
-                        }
-                        renderActiveKitchenOrders();
-                    });
+            const rumpRef = window.fbRef(window.fbDB, 'sundayRumpCounts/' + currentTodayKey);
+            window.fbOnValue(rumpRef, (snapshot) => {
+                const count = snapshot.val();
+                sundayRumpCounts[currentTodayKey] = count || 0;
+                localStorage.setItem('pos_sunday_rump_counts', JSON.stringify(sundayRumpCounts));
+                updateSundayRumpBadgeUI();
+            });
 
-                    const logsTodayRef = window.fbRef(window.fbDB, 'orderLogs/' + currentToday);
-                    window.fbOnValue(logsTodayRef, (snapshot) => {
-                        let logsList = [];
-                        if (snapshot.exists()) {
-                            logsList = Object.values(snapshot.val());
-                        }
-                        allOrderLogs[currentToday] = logsList;
-                        localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
-
-                        let computed = computeStatsFromRemainingOrders(logsList);
-                        dailyStats = computed;
-                        updateDailyReportUI();
-                    });
-
-                    const rumpRef = window.fbRef(window.fbDB, 'sundayRumpCounts/' + currentToday);
-                    window.fbOnValue(rumpRef, (snapshot) => {
-                        if (snapshot.exists()) {
-                            sundayRumpCounts[currentToday] = snapshot.val() || 0;
-                        } else {
-                            sundayRumpCounts[currentToday] = 0;
-                        }
-                        localStorage.setItem('pos_sunday_rump_counts', JSON.stringify(sundayRumpCounts));
-                        updateSundayRumpBadgeUI();
+            const activeRef = window.fbRef(window.fbDB, 'activeOrders');
+            window.fbOnValue(activeRef, (snapshot) => {
+                const data = snapshot.val();
+                activeKitchenOrders = [];
+                activeKitchenKeys = [];
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        activeKitchenKeys.push(key);
+                        activeKitchenOrders.push(data[key]);
                     });
                 }
-            }, 300);
+                renderActiveKitchenOrders();
+            });
+
+            const menuConfigRef = window.fbRef(window.fbDB, 'menuConfig');
+            window.fbOnValue(menuConfigRef, (snapshot) => {
+                const cfg = snapshot.val();
+                if (!cfg) return;
+                isRemoteMenuSync = true;
+                if (cfg.catalog) {
+                    menuCatalog = normalizeCatalog(cfg.catalog);
+                    localStorage.setItem('pos_menu_catalog', JSON.stringify(menuCatalog));
+                }
+                if (cfg.options) {
+                    optionsConfig = normalizeOptionsConfig(cfg.options);
+                    localStorage.setItem('pos_options_config', JSON.stringify(optionsConfig));
+                }
+                if (cfg.overridePin6) {
+                    overridePin6 = String(cfg.overridePin6);
+                    localStorage.setItem('pos_override_pin6', overridePin6);
+                }
+
+                const containerBox = document.getElementById('menu-container-box');
+                if (containerBox) {
+                    containerBox.innerHTML = renderCategoryMenuHtml(currentMode);
+                    if (currentMode === 'sunday') updateSundayRumpBadgeUI();
+                }
+                renderOptionsPanel(currentMode);
+
+                if (document.getElementById('menu-manager-modal').style.display === 'flex') {
+                    renderMenuManagerList();
+                    renderOptionsManagerList();
+                }
+                isRemoteMenuSync = false;
+            });
+
+            const settingsRef = window.fbRef(window.fbDB, 'posSettings');
+            window.fbOnValue(settingsRef, async (snapshot) => {
+                const data = snapshot.val();
+                if (!data) {
+                    if (isThisLaptopMaster) {
+                        remoteMasterHostId = deviceClientId;
+                        updateMasterHostUI();
+                        await pushDrawerSettingsToFirebase();
+                    }
+                    return;
+                }
+
+                isRemoteSettingsSync = true;
+
+                if (data.masterHostId) {
+                    remoteMasterHostId = data.masterHostId;
+                }
+
+                if (typeof data.isPassProtectionEnabled === 'boolean') {
+                    isPassProtectionEnabled = data.isPassProtectionEnabled;
+                    localStorage.setItem('pos_pass_protect_enabled', JSON.stringify(isPassProtectionEnabled));
+                }
+                if (typeof data.isServiceChargeEnabled === 'boolean') {
+                    isServiceChargeEnabled = data.isServiceChargeEnabled;
+                    localStorage.setItem('pos_service_charge_enabled', JSON.stringify(isServiceChargeEnabled));
+                }
+                if (typeof data.serviceChargeRate === 'number' && !isNaN(data.serviceChargeRate)) {
+                    serviceChargeRate = roundMoney(data.serviceChargeRate);
+                    localStorage.setItem('pos_service_charge_rate', String(serviceChargeRate));
+                }
+                if (typeof data.isDiscountEnabled === 'boolean') {
+                    isDiscountEnabled = data.isDiscountEnabled;
+                    localStorage.setItem('pos_discount_enabled', JSON.stringify(isDiscountEnabled));
+                }
+                if (typeof data.discountRate === 'number' && !isNaN(data.discountRate)) {
+                    discountRate = roundMoney(data.discountRate);
+                    localStorage.setItem('pos_discount_rate', String(discountRate));
+                }
+                if (typeof data.isPrinterEnabled === 'boolean') {
+                    isPrinterEnabled = data.isPrinterEnabled;
+                    localStorage.setItem('pos_printer_enabled', JSON.stringify(isPrinterEnabled));
+                }
+
+                updatePassProtectBtnUI();
+                updateServiceChargeBtnUI();
+                updateDiscountBtnUI();
+                updatePrinterBtnUI();
+                updateMasterHostUI();
+                recalculateCartTotalsUI();
+
+                isRemoteSettingsSync = false;
+            });
         }
 
-        document.addEventListener('click', function(event) {
+        document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('hamburger-menu-wrapper');
-            const dd = document.getElementById('hamburger-dropdown');
-            if (wrapper && dd && dd.classList.contains('open') && !wrapper.contains(event.target)) {
-                dd.classList.remove('open');
+            if (wrapper && !wrapper.contains(e.target)) {
+                closeHamburgerMenu();
             }
         });
 
-        updateClock();
-        updatePassProtectBtnUI();
-        updateServiceChargeBtnUI();
-        updateDiscountBtnUI();
-        updatePrinterBtnUI();
-        updateMasterHostUI();
-        switchCategory('lunch');
-        updateDailyReportUI();
-        initFirebaseListeners();
+        window.onload = () => {
+            updateClock();
+            updateMasterHostUI();
+            updatePassProtectBtnUI();
+            updatePrinterBtnUI();
+            updateServiceChargeBtnUI();
+            updateDiscountBtnUI();
+            switchCategory('lunch');
+            dailyStats = computeStatsFromRemainingOrders(allOrderLogs[todayKey] || []);
+            updateDailyReportUI();
+            setupFirebaseRealtimeListeners();
+        };
     </script>
 </body>
 </html>

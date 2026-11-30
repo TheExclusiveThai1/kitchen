@@ -479,30 +479,36 @@
         .table-btn:hover { background: #2980b9; transform: scale(1.04); }
         .table-btn:active { transform: scale(0.96); }
 
-        .keyboard-modal { width: 750px !important; max-width: 95vw !important; padding: 24px !important; }
+        .keyboard-modal { width: 760px !important; max-width: 96vw !important; padding: 22px !important; }
         .keyboard-screen-input {
             width: 100%;
-            padding: 14px;
-            font-size: 24px;
+            padding: 12px 14px;
+            font-size: 22px;
             font-weight: bold;
             border: 2px solid #34495e;
             border-radius: 6px;
             background: #fff;
             color: #2c3e50;
             text-align: left;
-            min-height: 55px;
+            min-height: 50px;
             margin-bottom: 10px;
             font-family: 'Calibri', Arial, sans-serif;
+            user-select: text;
+        }
+        .keyboard-screen-input.active-target {
+            border-color: #27ae60;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2);
+            background: #f9fffb;
         }
         .kb-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
         .kb-key {
             background: #ecf0f1;
             border: 2px solid #bdc3c7;
             border-radius: 8px;
-            font-size: 24px;
+            font-size: 22px;
             font-weight: bold;
             color: #2c3e50;
-            padding: 14px 0;
+            padding: 12px 0;
             flex: 1;
             cursor: pointer;
             text-align: center;
@@ -512,11 +518,15 @@
         }
         .kb-key:hover { background: #d5dbdb; }
         .kb-key:active { background: #bdc3c7; transform: scale(0.95); }
-        .kb-key.wide { flex: 1.5; font-size: 18px; background: #95a5a6; color: white; border-color: #7f8c8d; }
+        .kb-key.wide { flex: 1.5; font-size: 17px; background: #95a5a6; color: white; border-color: #7f8c8d; }
         .kb-key.wide:hover { background: #7f8c8d; }
-        .kb-key.space { flex: 5; font-size: 18px; background: #eaeded; }
-        .kb-key.action { background: #27ae60; color: white; border-color: #219653; flex: 2; font-size: 18px; }
+        .kb-key.space { flex: 5; font-size: 17px; background: #eaeded; }
+        .kb-key.action { background: #27ae60; color: white; border-color: #219653; flex: 2; font-size: 17px; }
         .kb-key.action:hover { background: #219653; }
+        .kb-key.num-key { background: #ebf5fb; border-color: #3498db; color: #1f618d; }
+        .kb-key.num-key:hover { background: #d6eaf8; }
+        .kb-key.price-preset { background: #fef5e7; border-color: #e67e22; color: #d35400; font-size: 17px; }
+        .kb-key.price-preset:hover { background: #fdebd0; }
     </style>
 </head>
 <body>
@@ -1032,19 +1042,42 @@
         </div>
     </div>
 
-    <!-- On-Screen English Keyboard Modal -->
+    <!-- On-Screen English Keyboard & Price Numpad Modal -->
     <div class="modal-overlay" id="keyboard-modal">
         <div class="modal-content keyboard-modal">
             <div class="modal-header">
                 <span style="font-size: 19px;" id="keyboard-modal-title">⌨️ Add Custom Note (English)</span>
                 <button class="close-modal" onclick="closeKeyboardModal()" style="font-size: 24px;">✕</button>
             </div>
-            <div style="font-size: 15px; color: #555; font-weight: bold;" id="keyboard-target-info">Type custom note or special instruction:</div>
-            <input type="text" id="keyboard-text-input" class="keyboard-screen-input" placeholder="Type here..." readonly>
+            <div style="font-size: 14px; color: #555; font-weight: bold;" id="keyboard-target-info">Type custom note or special instruction (พิมพ์จากแป้นพิมพ์จริงหรือกดปุ่มด้านล่างได้):</div>
+            <input type="text" id="keyboard-text-input" class="keyboard-screen-input active-target" placeholder="Type here..." onfocus="setActiveKeyboardField('text')" oninput="syncKeyboardFromPhysical('text')" onkeydown="handleKeyboardEnter(event)">
             
             <div id="keyboard-price-container" style="display: none; margin-bottom: 10px;">
                 <label style="font-size: 14px; font-weight: bold; color: #2c3e50;">Enter Price ($):</label>
-                <input type="number" id="keyboard-price-input" class="keyboard-screen-input" placeholder="0" style="margin-top: 4px; margin-bottom: 0;" readonly>
+                <input type="text" inputmode="decimal" id="keyboard-price-input" class="keyboard-screen-input" placeholder="0" style="margin-top: 4px; margin-bottom: 8px; text-align: right;" onfocus="setActiveKeyboardField('price')" oninput="syncKeyboardFromPhysical('price')" onkeydown="handleKeyboardEnter(event)">
+                
+                <div class="kb-row" style="margin-bottom: 6px;">
+                    <div class="kb-key price-preset" onclick="setPricePreset(5)">$5</div>
+                    <div class="kb-key price-preset" onclick="setPricePreset(10)">$10</div>
+                    <div class="kb-key price-preset" onclick="setPricePreset(15)">$15</div>
+                    <div class="kb-key price-preset" onclick="setPricePreset(20)">$20</div>
+                    <div class="kb-key price-preset" onclick="setPricePreset(25)">$25</div>
+                </div>
+                <div class="kb-row" style="margin-bottom: 6px;">
+                    <div class="kb-key num-key" onclick="pressPriceKey('1')">1</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('2')">2</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('3')">3</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('4')">4</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('5')">5</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('6')">6</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('7')">7</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('8')">8</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('9')">9</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('0')">0</div>
+                    <div class="kb-key num-key" onclick="pressPriceKey('.')">.</div>
+                    <div class="kb-key wide" onclick="pressPriceKey('DEL')">⌫</div>
+                    <div class="kb-key wide" onclick="pressPriceKey('CLEAR')">C</div>
+                </div>
             </div>
 
             <div class="kb-row">
@@ -2035,6 +2068,8 @@
         let sundaySauces = [];
         let selectedNoIngredients = [];
         let customNoteText = '';
+        let customPriceText = '';
+        let activeKeyboardField = 'text';
         let keyboardActionMode = 'note';
         let reportViewMode = 'all';
         let currentReportSteakCount = 0;
@@ -2664,7 +2699,6 @@
             let panel = document.getElementById('options-panel');
             const cooks = (optionsConfig.cooks || []).filter(o => !o.hidden);
             const sides = (optionsConfig.sides || []).filter(o => !o.hidden);
-            const sauces = (optionsConfig.sauces || []).filter(o => !o.hidden);
             const extras = (optionsConfig.extras || []).filter(o => !o.hidden);
             const meats = (optionsConfig.meats || []).filter(o => !o.hidden);
             const burgerExtras = (optionsConfig.burgerExtras || []).filter(o => !o.hidden);
@@ -2863,25 +2897,67 @@
             closeSauceModal();
         }
 
+        function setActiveKeyboardField(fieldName) {
+            activeKeyboardField = fieldName;
+            const txtEl = document.getElementById('keyboard-text-input');
+            const prcEl = document.getElementById('keyboard-price-input');
+            if (txtEl) txtEl.classList.toggle('active-target', fieldName === 'text');
+            if (prcEl) prcEl.classList.toggle('active-target', fieldName === 'price');
+        }
+
+        function syncKeyboardFromPhysical(fieldName) {
+            const txtEl = document.getElementById('keyboard-text-input');
+            const prcEl = document.getElementById('keyboard-price-input');
+            if (fieldName === 'text' && txtEl) {
+                customNoteText = txtEl.value;
+            } else if (fieldName === 'price' && prcEl) {
+                let cleaned = prcEl.value.replace(/[^0-9.]/g, '');
+                const dotIdx = cleaned.indexOf('.');
+                if (dotIdx !== -1) {
+                    cleaned = cleaned.slice(0, dotIdx + 1) + cleaned.slice(dotIdx + 1).replace(/\./g, '');
+                }
+                if (prcEl.value !== cleaned) {
+                    prcEl.value = cleaned;
+                }
+                customPriceText = cleaned;
+            }
+        }
+
+        function handleKeyboardEnter(event) {
+            if (event && event.key === 'Enter') {
+                event.preventDefault();
+                confirmKeyboardAction();
+            }
+        }
+
         function openKeyboardForNote() {
             keyboardActionMode = 'note';
             customNoteText = '';
+            customPriceText = '';
             document.getElementById('keyboard-modal-title').innerText = '⌨️ Add Custom Note (English)';
-            document.getElementById('keyboard-target-info').innerText = 'Type custom note or special instruction:';
-            document.getElementById('keyboard-text-input').value = '';
+            document.getElementById('keyboard-target-info').innerText = 'Type custom note (พิมพ์จากคีย์บอร์ดจริงหรือกดปุ่มด้านล่าง):';
+            const txtEl = document.getElementById('keyboard-text-input');
+            txtEl.value = '';
             document.getElementById('keyboard-price-container').style.display = 'none';
             document.getElementById('keyboard-modal').style.display = 'flex';
+            setActiveKeyboardField('text');
+            setTimeout(() => txtEl.focus(), 50);
         }
 
         function openKeyboardForNewOrder() {
             keyboardActionMode = 'new_order';
             customNoteText = '';
+            customPriceText = '';
             document.getElementById('keyboard-modal-title').innerText = '⌨️ Add New Order Item (English)';
-            document.getElementById('keyboard-target-info').innerText = 'Type custom order item name & price:';
-            document.getElementById('keyboard-text-input').value = '';
-            document.getElementById('keyboard-price-input').value = '';
+            document.getElementById('keyboard-target-info').innerText = 'Type custom order item name (พิมพ์จากคีย์บอร์ดจริงหรือกดปุ่มด้านล่าง):';
+            const txtEl = document.getElementById('keyboard-text-input');
+            const prcEl = document.getElementById('keyboard-price-input');
+            txtEl.value = '';
+            prcEl.value = '';
             document.getElementById('keyboard-price-container').style.display = 'block';
             document.getElementById('keyboard-modal').style.display = 'flex';
+            setActiveKeyboardField('text');
+            setTimeout(() => txtEl.focus(), 50);
         }
 
         function closeKeyboardModal() {
@@ -2889,7 +2965,23 @@
         }
 
         function pressKey(keyVal) {
-            let input = document.getElementById('keyboard-text-input');
+            const txtEl = document.getElementById('keyboard-text-input');
+            const prcEl = document.getElementById('keyboard-price-input');
+            if (activeKeyboardField === 'price' && keyboardActionMode === 'new_order') {
+                if (keyVal === 'CLEAR') customPriceText = '';
+                else if (keyVal === 'DEL') customPriceText = customPriceText.slice(0, -1);
+                else if (keyVal === 'SPACE') return;
+                else if (/^[0-9.]$/.test(keyVal)) {
+                    if (keyVal === '.' && customPriceText.includes('.')) return;
+                    customPriceText += keyVal;
+                }
+                if (prcEl) {
+                    prcEl.value = customPriceText;
+                    prcEl.focus();
+                }
+                return;
+            }
+
             if (keyVal === 'CLEAR') {
                 customNoteText = '';
             } else if (keyVal === 'DEL') {
@@ -2899,12 +2991,50 @@
             } else {
                 customNoteText += keyVal;
             }
-            input.value = customNoteText;
+            if (txtEl) {
+                txtEl.value = customNoteText;
+                txtEl.focus();
+            }
+        }
+
+        function pressPriceKey(numVal) {
+            setActiveKeyboardField('price');
+            const prcEl = document.getElementById('keyboard-price-input');
+            if (numVal === 'CLEAR') {
+                customPriceText = '';
+            } else if (numVal === 'DEL') {
+                customPriceText = customPriceText.slice(0, -1);
+            } else if (numVal === '.') {
+                if (!customPriceText.includes('.')) {
+                    customPriceText = customPriceText === '' ? '0.' : customPriceText + '.';
+                }
+            } else {
+                customPriceText += numVal;
+            }
+            if (prcEl) {
+                prcEl.value = customPriceText;
+                prcEl.focus();
+            }
+        }
+
+        function setPricePreset(amount) {
+            setActiveKeyboardField('price');
+            customPriceText = String(amount);
+            const prcEl = document.getElementById('keyboard-price-input');
+            if (prcEl) {
+                prcEl.value = customPriceText;
+                prcEl.focus();
+            }
         }
 
         function confirmKeyboardAction() {
+            const txtEl = document.getElementById('keyboard-text-input');
+            const prcEl = document.getElementById('keyboard-price-input');
+            if (txtEl) customNoteText = txtEl.value;
+            if (prcEl) customPriceText = prcEl.value;
+
             closeKeyboardModal();
-            let textStr = customNoteText.trim();
+            let textStr = String(customNoteText || '').trim();
             if (textStr === '') return;
 
             if (keyboardActionMode === 'note') {
@@ -2919,10 +3049,10 @@
                     updateCartUI();
                 }
             } else if (keyboardActionMode === 'new_order') {
-                let itemPrice = parseFloat(document.getElementById('keyboard-price-input').value);
+                let itemPrice = parseFloat(customPriceText);
                 if (isNaN(itemPrice) || itemPrice < 0) itemPrice = 0;
 
-                cart.push({ title: textStr, price: itemPrice, details: [] });
+                cart.push({ title: textStr, price: roundMoney(itemPrice), details: [] });
                 activeCartIndex = cart.length - 1;
                 updateCartUI();
             }
@@ -3381,6 +3511,7 @@
             sundaySauces = [];
             selectedNoIngredients = [];
             customNoteText = '';
+            customPriceText = '';
             activeCartIndex = null;
 
             document.querySelectorAll('.item-card').forEach(c => c.classList.remove('selected'));
@@ -4515,472 +4646,415 @@
                 });
             }
 
-            let filteredDates = [];
-            let curr = new Date(fromDate + 'T00:00:00');
-            let end = new Date(toDate + 'T00:00:00');
-            while (curr <= end) {
-                let y = curr.getFullYear();
-                let m = String(curr.getMonth() + 1).padStart(2, '0');
-                let d = String(curr.getDate()).padStart(2, '0');
-                filteredDates.push(`${y}-${m}-${d}`);
-                curr.setDate(curr.getDate() + 1);
-            }
-
-            let aggCashCount = 0, aggCashTotal = 0;
-            let aggCardCount = 0, aggCardTotal = 0;
-            let aggBulkCount = 0, aggBulkTotal = 0;
-            let aggServiceTotal = 0;
-            let aggDiscountTotal = 0;
-            let aggRumpTotal = 0;
-            let combinedLogs = [];
-
-            filteredDates.forEach(dateStr => {
-                let rCount = allRumpData[dateStr] !== undefined ? allRumpData[dateStr] : (sundayRumpCounts[dateStr] || 0);
-                aggRumpTotal += rCount;
-
-                let logsObj = allLogsData[dateStr];
-                let dayLogs = [];
-                if (logsObj) {
-                    dayLogs = Array.isArray(logsObj) ? logsObj : Object.values(logsObj);
-                    dayLogs.forEach(lg => {
-                        lg._dateTag = dateStr;
-                        combinedLogs.push(lg);
-                    });
+            let dateKeys = Object.keys(allLogsData).filter(k => k >= fromDate && k <= toDate);
+            Object.keys(allSalesData).forEach(k => {
+                if (k >= fromDate && k <= toDate && !dateKeys.includes(k)) {
+                    dateKeys.push(k);
                 }
+            });
+            Object.keys(allRumpData).forEach(k => {
+                if (k >= fromDate && k <= toDate && !dateKeys.includes(k)) {
+                    dateKeys.push(k);
+                }
+            });
+            dateKeys.sort();
 
-                if (logsObj) {
-                    let fromLogs = computeStatsFromRemainingOrders(dayLogs);
-                    aggCashCount += fromLogs.cashCount;
-                    aggCashTotal = roundMoney(aggCashTotal + fromLogs.cashTotal);
-                    aggCardCount += fromLogs.cardCount;
-                    aggCardTotal = roundMoney(aggCardTotal + fromLogs.cardTotal);
-                    aggBulkCount += fromLogs.bulkCount;
-                    aggBulkTotal = roundMoney(aggBulkTotal + fromLogs.bulkTotal);
-                    aggServiceTotal = roundMoney(aggServiceTotal + fromLogs.serviceTotal);
-                    aggDiscountTotal = roundMoney(aggDiscountTotal + fromLogs.discountTotal);
+            let totalCashCount = 0, totalCashAmt = 0;
+            let totalCardCount = 0, totalCardAmt = 0;
+            let totalBulkCount = 0, totalBulkAmt = 0;
+            let totalServiceAmt = 0, totalDiscountAmt = 0;
+            let totalRumpCount = 0;
+            let ordersHtml = '';
+            let steakOrdersHtml = '';
+            let runningSteakNumber = 0;
+            currentReportSteakLogs = [];
+
+            let searchQuery = String(document.getElementById('report-search-input') ? document.getElementById('report-search-input').value : '').trim().toLowerCase();
+            let searchMatchesHtml = '';
+            let searchTotalQty = 0;
+            let searchTotalRevenue = 0;
+
+            dateKeys.forEach(dKey => {
+                let logsRaw = allLogsData[dKey];
+                let logsArr = logsRaw ? Object.values(logsRaw) : [];
+
+                if (logsArr.length > 0) {
+                    let s = computeStatsFromRemainingOrders(logsArr);
+                    totalCashCount += s.cashCount;
+                    totalCashAmt = roundMoney(totalCashAmt + s.cashTotal);
+                    totalCardCount += s.cardCount;
+                    totalCardAmt = roundMoney(totalCardAmt + s.cardTotal);
+                    totalBulkCount += s.bulkCount;
+                    totalBulkAmt = roundMoney(totalBulkAmt + s.bulkTotal);
+                    totalServiceAmt = roundMoney(totalServiceAmt + s.serviceTotal);
+                    totalDiscountAmt = roundMoney(totalDiscountAmt + s.discountTotal);
                 } else {
-                    let st = (dateStr === getTodayDateKey()) ? dailyStats : allSalesData[dateStr];
-                    if (st) {
-                        aggCashCount += (Number(st.cashCount) || 0);
-                        aggCashTotal = roundMoney(aggCashTotal + (Number(st.cashTotal) || 0));
-                        aggCardCount += (Number(st.cardCount) || 0);
-                        aggCardTotal = roundMoney(aggCardTotal + (Number(st.cardTotal) || 0));
-                        aggBulkCount += (Number(st.bulkCount) || 0);
-                        aggBulkTotal = roundMoney(aggBulkTotal + (Number(st.bulkTotal) || 0));
-                        aggServiceTotal = roundMoney(aggServiceTotal + (Number(st.serviceTotal) || 0));
-                        aggDiscountTotal = roundMoney(aggDiscountTotal + (Number(st.discountTotal) || 0));
+                    let s = allSalesData[dKey];
+                    if (s) {
+                        totalCashCount += Number(s.cashCount || 0);
+                        totalCashAmt = roundMoney(totalCashAmt + Number(s.cashTotal || 0));
+                        totalCardCount += Number(s.cardCount || 0);
+                        totalCardAmt = roundMoney(totalCardAmt + Number(s.cardTotal || 0));
+                        totalBulkCount += Number(s.bulkCount || 0);
+                        totalBulkAmt = roundMoney(totalBulkAmt + Number(s.bulkTotal || 0));
+                        totalServiceAmt = roundMoney(totalServiceAmt + Number(s.serviceTotal || 0));
+                        totalDiscountAmt = roundMoney(totalDiscountAmt + Number(s.discountTotal || 0));
                     }
                 }
-            });
 
-            combinedLogs.sort((a, b) => {
-                if (a._dateTag !== b._dateTag) return a._dateTag.localeCompare(b._dateTag);
-                return (a.orderNo || 0) - (b.orderNo || 0);
-            });
-
-            let headerTitle = fromDate === toDate ? `${fromDate}` : `${fromDate} ถึง ${toDate}`;
-            currentReportDateLabel = headerTitle;
-
-            let actualSteakCountInLogs = 0;
-            combinedLogs.forEach(log => {
-                if (log.items) {
-                    actualSteakCountInLogs += log.items.filter(it => String(it.title || '').toLowerCase() === 'rump steak').length;
-                }
-            });
-            currentReportSteakCount = actualSteakCountInLogs > 0 ? actualSteakCountInLogs : aggRumpTotal;
-
-            lastReportPrintData = {
-                dateText: headerTitle,
-                rumpTotal: currentReportSteakCount,
-                cashCount: aggCashCount,
-                cashTotal: aggCashTotal,
-                cardCount: aggCardCount,
-                cardTotal: aggCardTotal,
-                bulkCount: aggBulkCount,
-                bulkTotal: aggBulkTotal,
-                grandTotalCnt: aggCashCount + aggCardCount + aggBulkCount,
-                grandTotalAmt: roundMoney(aggCashTotal + aggCardTotal + aggBulkTotal)
-            };
-
-            let printBtnHtml = `<button onclick="printReportSummary()" style="background: #e67e22; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; font-family: 'Calibri', Arial, sans-serif;">🖨️ Print Report</button>`;
-            let printOnlyRumpBtnHtml = `<button onclick="printOnlySundayRumpCount()" style="background: #27ae60; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: bold; font-family: 'Calibri', Arial, sans-serif;">🖨️ ปริ้นเฉพาะจำนวน Rump Steak</button>`;
-
-            let headerTitleHtml = fromDate === toDate ? `Date: ${fromDate}` : `Date Range: ${fromDate} ถึง ${toDate}`;
-
-            if (reportViewMode === 'search') {
-                let query = (document.getElementById('report-search-input').value || '').trim().toLowerCase();
-                if (!query) {
-                    contentBox.innerHTML = `<div style="text-align: center; color: #7f8c8d; padding: 20px;">🔍 พิมพ์ชื่อเมนูในช่องค้นหาด้านบน เพื่อดูว่าขายไปวันไหนและจำนวนเท่าไหร่</div>`;
-                    return;
-                }
-
-                let totalMatchedCount = 0;
-                let totalMatchedRevenue = 0;
-                let breakdownMap = {};
-                let matchedOrderHtml = '';
-
-                combinedLogs.forEach(log => {
-                    if (!log.items) return;
-                    let matchedItems = log.items.filter(it => {
-                        let t = String(it.title || '').toLowerCase();
-                        let detStr = (it.details || []).map(d => String(d.text || '')).join(' ').toLowerCase();
-                        return t.includes(query) || detStr.includes(query);
+                let rumpFromOrders = 0;
+                logsArr.forEach(ord => {
+                    (ord.items || []).forEach(it => {
+                        if (String(it.title || '').toLowerCase() === 'rump steak') {
+                            rumpFromOrders += 1;
+                        }
                     });
-
-                    if (matchedItems.length > 0) {
-                        matchedItems.forEach(mi => {
-                            totalMatchedCount += 1;
-                            let p = Number(mi.price) || 0;
-                            totalMatchedRevenue = roundMoney(totalMatchedRevenue + p);
-                            let nameKey = mi.title || 'Item';
-                            if (!breakdownMap[nameKey]) breakdownMap[nameKey] = { count: 0, rev: 0 };
-                            breakdownMap[nameKey].count += 1;
-                            breakdownMap[nameKey].rev = roundMoney(breakdownMap[nameKey].rev + p);
-                        });
-
-                        let itemsSummary = matchedItems.map(mi => {
-                            let dets = groupAndFormatDetails(mi.details).map(d => d.text).join(', ');
-                            return `<b>${mi.title}</b> ($${mi.price})${dets ? ' [' + dets + ']' : ''}`;
-                        }).join('<br>&nbsp;&nbsp;• ');
-
-                        matchedOrderHtml += `
-                            <div style="background: #fff; border: 1px solid #d5dbdb; padding: 8px 10px; border-radius: 5px; margin-top: 6px; font-size: 13px;">
-                                <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2c3e50;">
-                                    <span>📅 ${log._dateTag} | Order #${log.orderNo || '-'} (Table ${log.tableNo || '-'})</span>
-                                    <span style="color: #7f8c8d;">${log.time || '-'}</span>
-                                </div>
-                                <div style="margin-top: 4px; color: #34495e;">&nbsp;&nbsp;• ${itemsSummary}</div>
-                            </div>
-                        `;
-                    }
                 });
+                let rCount = (logsArr.length > 0) ? rumpFromOrders : (Number(allRumpData[dKey]) || 0);
+                totalRumpCount += rCount;
 
-                let breakdownHtml = Object.keys(breakdownMap).map(k =>
-                    `<div style="display:flex; justify-content:space-between; font-size:14px; padding:3px 0; border-bottom:1px dashed #eee;">
-                        <span>• <b>${k}</b></span>
-                        <span><b>${breakdownMap[k].count}</b> รายการ ($${breakdownMap[k].rev})</span>
-                    </div>`
-                ).join('');
+                logsArr.sort((a, b) => (a.orderNo || 0) - (b.orderNo || 0));
 
-                contentBox.innerHTML = `
-                    <div style="font-weight: bold; border-bottom: 1px solid #ccc; padding-bottom: 6px; font-size: 15px;">
-                        🔍 ค้นหา "${query}" (${headerTitleHtml})
-                    </div>
-                    <div style="display: flex; justify-content: space-between; background: #ebf5fb; padding: 10px 12px; border-radius: 6px; border: 1px solid #3498db; margin-top: 6px; font-size: 15px;">
-                        <span>ขายได้ทั้งหมด: <b style="color:#1f618d; font-size:18px;">${totalMatchedCount}</b> รายการ</span>
-                        <span>ยอดรวมรายการ: <b style="color:#c0392b; font-size:18px;">$${totalMatchedRevenue}</b></span>
-                    </div>
-                    ${breakdownHtml ? `<div style="background:#fff; border:1px solid #ddd; border-radius:5px; padding:8px 10px; margin-top:6px;">${breakdownHtml}</div>` : ''}
-                    <div style="margin-top: 8px;">
-                        <b>ประวัติบิลที่พบ (${totalMatchedCount} รายการ):</b>
-                        ${matchedOrderHtml || '<div style="color:#888; padding:10px; text-align:center;">ไม่พบรายการที่ตรงกับคำค้นหาในช่วงวันที่นี้</div>'}
-                    </div>
-                `;
-                return;
-            }
-
-            if (reportViewMode === 'steak') {
-                let steakOrdersHtml = '';
-                let runningSteakNum = 0;
-                currentReportSteakLogs = [];
-
-                combinedLogs.forEach(log => {
-                    if (!log.items) return;
-                    let steakItems = log.items.filter(it => String(it.title || '').toLowerCase() === 'rump steak');
-                    if (steakItems.length > 0) {
-                        let startNo = runningSteakNum + 1;
-                        runningSteakNum += steakItems.length;
-                        let endNo = runningSteakNum;
-                        let rangeTag = (startNo === endNo) ? `#${startNo}` : `#${startNo}-#${endNo}`;
-
-                        let slipIdx = currentReportSteakLogs.length;
-                        currentReportSteakLogs.push({
-                            orderNo: log.orderNo || '-',
-                            tableNo: log.tableNo || '-',
-                            time: log.time || '-',
-                            dateTag: log._dateTag,
-                            steakItems: steakItems,
-                            runningCount: endNo
-                        });
-
-                        let itemsDesc = steakItems.map(si => {
-                            let dets = groupAndFormatDetails(si.details).map(d => d.text).join(', ');
-                            return `<b>${si.title}</b> ($${si.price})${dets ? ' [' + dets + ']' : ''}`;
-                        }).join('<br>&nbsp;&nbsp;• ');
-
-                        steakOrdersHtml += `
-                            <div style="background: #fff; border: 1px solid #27ae60; padding: 8px 10px; border-radius: 5px; margin-top: 6px; font-size: 13px;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #1e8449;">
-                                    <span>🥩 Steak ${rangeTag} | 📅 ${log._dateTag} | Order #${log.orderNo || '-'} (Table ${log.tableNo || '-'})</span>
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <span style="color: #7f8c8d;">${log.time || '-'}</span>
-                                        <button onclick="printSteakOrderSlip(${slipIdx})" style="background: #e67e22; color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;">🖨️ Print</button>
-                                    </div>
-                                </div>
-                                <div style="margin-top: 4px; color: #2c3e50;">&nbsp;&nbsp;• ${itemsDesc}</div>
-                            </div>
-                        `;
-                    }
-                });
-
-                contentBox.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 6px; font-size: 15px; flex-wrap: wrap; gap: 6px;">
-                        <b>🥩 Rump Steak Report (${headerTitleHtml})</b>
-                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">${printOnlyRumpBtnHtml}${printBtnHtml}</div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; background: #e8f8f5; padding: 12px; border-radius: 6px; border: 1px solid #27ae60; margin-top: 6px; font-size: 16px;">
-                        <span>จำนวน Rump Steak ที่ขายได้:</span>
-                        <b style="color: #1e8449; font-size: 20px;">${currentReportSteakCount} จาน</b>
-                    </div>
-                    <div style="margin-top: 8px;">
-                        <b>รายละเอียดบิลที่มี Rump Steak:</b>
-                        ${steakOrdersHtml || '<div style="color:#888; padding:10px; text-align:center;">ไม่มีรายการ Rump Steak ในช่วงวันที่เลือก</div>'}
-                    </div>
-                `;
-                return;
-            }
-
-            let html = `<div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; border-bottom: 1px solid #ccc; padding-bottom: 6px; font-size: 15px; flex-wrap: wrap; gap: 6px;"><span>${headerTitleHtml}</span><div style="display: flex; gap: 6px; flex-wrap: wrap;">${printOnlyRumpBtnHtml}${printBtnHtml}</div></div>`;
-            html += `<div style="display: flex; justify-content: space-between; background: #e8f8f5; padding: 8px 10px; border-radius: 4px; border: 1px solid #27ae60; margin-top: 4px;"><span>🥩 Sunday Rump Steak Sold:</span><b style="color: #1e8449; font-size: 16px;">${currentReportSteakCount}</b></div>`;
-            html += `<div style="display: flex; justify-content: space-between; margin-top: 4px;"><span>💵 Cash Orders:</span><b>${aggCashCount} bills ($${aggCashTotal})</b></div>`;
-            html += `<div style="display: flex; justify-content: space-between;"><span>💳 Card Orders:</span><b>${aggCardCount} bills ($${aggCardTotal})</b></div>`;
-            html += `<div style="display: flex; justify-content: space-between;"><span>💵 Bulk Cash Orders:</span><b>${aggBulkCount} bills ($${aggBulkTotal})</b></div>`;
-            if (aggServiceTotal > 0) {
-                html += `<div style="display: flex; justify-content: space-between; color: #8e44ad;"><span>🛎️ Service Charge Total:</span><b>$${aggServiceTotal}</b></div>`;
-            }
-            if (aggDiscountTotal > 0) {
-                html += `<div style="display: flex; justify-content: space-between; color: #d35400;"><span>🏷️ Discount Total:</span><b>-$${aggDiscountTotal}</b></div>`;
-            }
-            html += `<hr style="margin: 6px 0;">`;
-            html += `<div style="display: flex; justify-content: space-between; font-size: 16px;"><span>Total Sales:</span><b style="color: #c0392b;">$${roundMoney(aggCashTotal + aggCardTotal + aggBulkTotal)} (${aggCashCount + aggCardCount + aggBulkCount} orders)</b></div>`;
-
-            if (combinedLogs.length > 0) {
-                html += `<div style="margin-top: 10px;"><b>Order Log Details (${combinedLogs.length} orders):</b></div>`;
-                combinedLogs.forEach((log) => {
-                    let itemsList = (log.items || []).map(it => {
+                logsArr.forEach(ord => {
+                    let itemsSummary = (ord.items || []).map(it => {
                         let groupedDetails = groupAndFormatDetails(it.details);
                         let detailsStr = '';
                         if (groupedDetails.length > 0) detailsStr = ' (' + groupedDetails.map(d => d.text).join(', ') + ')';
-                        return `• ${it.title}${detailsStr} - $${it.price}`;
+                        return `• ${it.title}${detailsStr} ($${it.price})`;
                     }).join('<br>');
 
-                    let extraLines = [];
-                    if (log.serviceChargeAmount && Number(log.serviceChargeAmount) > 0) {
-                        extraLines.push(`Service Charge (${log.serviceChargeRate || 0}%): +$${log.serviceChargeAmount}`);
-                    }
-                    if (log.discountAmount && Number(log.discountAmount) > 0) {
-                        extraLines.push(`Discount (${log.discountRate || 0}%): -$${log.discountAmount}`);
-                    }
-                    let extraNote = extraLines.length > 0
-                        ? `<div style="font-size: 12px; color: #8e44ad; margin-top: 4px;">${extraLines.join(' | ')}</div>`
-                        : '';
+                    let pTypeDisplay = ord.paymentType || 'Cash';
+                    if (pTypeDisplay === 'Split') pTypeDisplay = formatSplitDetails(ord);
 
-                    let paymentText = log.paymentType || 'Cash';
-                    if (paymentText === 'Split') paymentText = formatSplitDetails(log);
+                    let svcNote = (ord.serviceChargeAmount && Number(ord.serviceChargeAmount) > 0) ? ` [Svc +$${ord.serviceChargeAmount}]` : '';
+                    let discNote = (ord.discountAmount && Number(ord.discountAmount) > 0) ? ` [Disc -$${ord.discountAmount}]` : '';
 
-                    let targetOrderNo = log.orderNo || 1;
-                    let dateTag = log._dateTag || getTodayDateKey();
-
-                    html += `
-                        <div style="background: #fff; border: 1px solid #ddd; padding: 8px 10px; border-radius: 4px; margin-top: 6px;">
-                            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 4px;">
-                                <span>Order #${targetOrderNo} [${dateTag}] [Table ${log.tableNo || '-'}] (${log.time || '-'})</span>
-                                <span style="color: #c0392b;">$${log.totalAmount} (${paymentText})</span>
+                    ordersHtml += `
+                        <div style="background: #fff; border: 1px solid #ddd; padding: 8px; border-radius: 4px; margin-bottom: 6px; font-size: 13px;">
+                            <div style="display: flex; justify-content: space-between; font-weight: bold; color: #2c3e50;">
+                                <span>[${dKey}] Order #${ord.orderNo || '-'} (Table ${ord.tableNo || '-'}) - ${ord.time || ''}</span>
+                                <span style="color: #c0392b;">$${ord.totalAmount} (${pTypeDisplay})${svcNote}${discNote}</span>
                             </div>
-                            <div style="font-size: 13px; color: #444; margin-top: 4px;">
-                                ${itemsList}
-                            </div>
-                            ${extraNote}
-                            <div style="display: flex; gap: 8px; margin-top: 8px;">
-                                <button style="background: #2980b9; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="loadOrderForEditByOrderNo(${targetOrderNo}, '${dateTag}')">📥 Edit Order</button>
-                                <button style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold; flex: 1; font-family: 'Calibri', Arial, sans-serif;" onclick="deletePastOrder(${targetOrderNo}, '${dateTag}')">🗑️ Delete Order</button>
-                            </div>
+                            <div style="color: #555; margin-top: 4px;">${itemsSummary}</div>
                         </div>
                     `;
-                });
-            }
 
-            contentBox.innerHTML = html;
+                    let steakItemsInOrder = (ord.items || []).filter(it => String(it.title || '').toLowerCase() === 'rump steak');
+                    if (steakItemsInOrder.length > 0) {
+                        let perOrderSteakCount = steakItemsInOrder.length;
+                        runningSteakNumber += perOrderSteakCount;
+                        let currentRunningNo = runningSteakNumber;
+
+                        let steakDetailsHtml = steakItemsInOrder.map((st, idx) => {
+                            let grp = groupAndFormatDetails(st.details);
+                            let optsTxt = grp.length > 0 ? grp.map(d => d.text).join(', ') : 'Plain / Standard';
+                            let itemNo = currentRunningNo - perOrderSteakCount + idx + 1;
+                            return `<div style="margin-top: 3px; padding-left: 8px; color: #2c3e50;">🥩 Portion <b>#${itemNo}</b>: ${optsTxt} <span style="color:#1e8449; font-weight:bold;">($${st.price || 7})</span></div>`;
+                        }).join('');
+
+                        let steakLogIdx = currentReportSteakLogs.length;
+                        currentReportSteakLogs.push({
+                            orderNo: ord.orderNo || '-',
+                            tableNo: ord.tableNo || '-',
+                            time: ord.time || '',
+                            dateKey: dKey,
+                            runningCount: currentRunningNo,
+                            portionCount: perOrderSteakCount,
+                            steakItems: steakItemsInOrder
+                        });
+
+                        steakOrdersHtml += `
+                            <div style="background: #f4fbf7; border: 1px solid #27ae60; padding: 8px 10px; border-radius: 5px; margin-bottom: 6px; font-size: 13px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-weight: bold; border-bottom: 1px dashed #a9dfbf; padding-bottom: 4px;">
+                                    <span style="color: #1e8449;">[${dKey}] Order #${ord.orderNo || '-'} | Table ${ord.tableNo || '-'} (${ord.time || ''})</span>
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <span style="background: #27ae60; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px;">+${perOrderSteakCount} (Run #${currentRunningNo})</span>
+                                        <button onclick="printSteakOrderSlip(${steakLogIdx})" style="background: #e67e22; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;">🖨️ Print</button>
+                                    </div>
+                                </div>
+                                ${steakDetailsHtml}
+                            </div>
+                        `;
+                    }
+
+                    if (reportViewMode === 'search' && searchQuery !== '') {
+                        let matchedItems = (ord.items || []).filter(it => {
+                            let titleMatch = String(it.title || '').toLowerCase().includes(searchQuery);
+                            let detailMatch = (it.details || []).some(d => String(d.text || '').toLowerCase().includes(searchQuery));
+                            return titleMatch || detailMatch;
+                        });
+
+                        if (matchedItems.length > 0) {
+                            let matchedListHtml = matchedItems.map(mIt => {
+                                searchTotalQty += 1;
+                                searchTotalRevenue = roundMoney(searchTotalRevenue + (Number(mIt.price) || 0));
+                                let grp = groupAndFormatDetails(mIt.details);
+                                let optsStr = grp.length > 0 ? ' — ' + grp.map(d => d.text).join(', ') : '';
+                                return `<div style="margin-top: 3px; padding-left: 8px; color: #2c3e50;">• <b>${mIt.title}</b>${optsStr} <span style="color:#c0392b; font-weight:bold;">($${mIt.price || 0})</span></div>`;
+                            }).join('');
+
+                            searchMatchesHtml += `
+                                <div style="background: #f8f9fa; border-left: 4px solid #2980b9; border-top: 1px solid #e1e4e8; border-right: 1px solid #e1e4e8; border-bottom: 1px solid #e1e4e8; padding: 7px 10px; border-radius: 4px; margin-bottom: 6px; font-size: 13px;">
+                                    <div style="display: flex; justify-content: space-between; font-weight: bold; color: #1f618d;">
+                                        <span>[${dKey}] Order #${ord.orderNo || '-'} | Table ${ord.tableNo || '-'} (${ord.time || ''})</span>
+                                        <span style="color: #7f8c8d; font-size: 12px;">${ord.paymentType || 'Cash'}</span>
+                                    </div>
+                                    ${matchedListHtml}
+                                </div>
+                            `;
+                        }
+                    }
+                });
+            });
+
+            let grandTotalCount = totalCashCount + totalCardCount + totalBulkCount;
+            let grandTotalAmt = roundMoney(totalCashAmt + totalCardAmt + totalBulkAmt);
+            let dateText = fromDate === toDate ? fromDate : `${fromDate} ถึง ${toDate}`;
+            currentReportSteakCount = totalRumpCount;
+            currentReportDateLabel = dateText;
+
+            lastReportPrintData = {
+                dateText: dateText,
+                rumpTotal: totalRumpCount,
+                cashCount: totalCashCount,
+                cashTotal: totalCashAmt,
+                cardCount: totalCardCount,
+                cardTotal: totalCardAmt,
+                bulkCount: totalBulkCount,
+                bulkTotal: totalBulkAmt,
+                grandTotalCnt: grandTotalCount,
+                grandTotalAmt: grandTotalAmt
+            };
+
+            let summaryHeaderHtml = `
+                <div style="font-weight: bold; font-size: 15px; color: #2980b9; border-bottom: 1px solid #ccc; padding-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>📊 สรุปยอดขาย (${dateText})</span>
+                    <button onclick="printReportSummary()" style="background: #e67e22; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer;">🖨️ Print Report</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>💵 Cash (${totalCashCount}):</span><b>$${totalCashAmt}</b></div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>💳 Card (${totalCardCount}):</span><b>$${totalCardAmt}</b></div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px;"><span>💵 Bulk Cash (${totalBulkCount}):</span><b>$${totalBulkAmt}</b></div>
+                ${totalServiceAmt > 0 ? `<div style="display: flex; justify-content: space-between; font-size: 14px; color: #8e44ad;"><span>🛎️ Service Charge:</span><b>+$${totalServiceAmt}</b></div>` : ''}
+                ${totalDiscountAmt > 0 ? `<div style="display: flex; justify-content: space-between; font-size: 14px; color: #d35400;"><span>🏷️ Discount:</span><b>-$${totalDiscountAmt}</b></div>` : ''}
+                <div style="display: flex; justify-content: space-between; font-size: 15px; border-top: 1px dashed #ccc; padding-top: 6px; margin-top: 4px; font-weight: bold;">
+                    <span>Total (${grandTotalCount}):</span>
+                    <span style="color: #c0392b; font-size: 16px;">$${grandTotalAmt}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 15px; background: #e8f8f5; padding: 8px 10px; border-radius: 4px; border: 1px solid #27ae60; margin-top: 6px;">
+                    <span style="color: #1e8449; font-weight: bold;">🥩 Sunday Rump Steak ($7) Sold:</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <b style="color: #1e8449; font-size: 17px;">${totalRumpCount} portions</b>
+                        <button onclick="printOnlySundayRumpCount()" style="background: #27ae60; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;">🖨️ Print Steak</button>
+                    </div>
+                </div>
+            `;
+
+            if (reportViewMode === 'steak') {
+                contentBox.innerHTML = `
+                    <div style="background: #e8f8f5; border: 2px solid #27ae60; padding: 10px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 15px; font-weight: bold; color: #1e8449;">🥩 Sunday Rump Steak ($7) Summary</div>
+                            <div style="font-size: 12px; color: #555;">ช่วงวันที่: ${dateText}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 20px; font-weight: bold; color: #1e8449;">${totalRumpCount} ที่</div>
+                            <div style="font-size: 12px; color: #27ae60; font-weight: bold;">ยอดขาย Rump: $${totalRumpCount * 7}</div>
+                        </div>
+                    </div>
+                    <div style="font-weight: bold; font-size: 14px; color: #2c3e50; margin-top: 6px;">📋 รายการบิลที่มี Rump steak (${currentReportSteakLogs.length} บิล):</div>
+                    <div style="max-height: 240px; overflow-y: auto; margin-top: 4px;">
+                        ${steakOrdersHtml || '<div style="font-size: 13px; color: #777; text-align: center; padding: 12px;">ไม่พบรายการ Rump steak ในช่วงวันที่เลือก</div>'}
+                    </div>
+                `;
+            } else if (reportViewMode === 'search') {
+                let searchSummaryHtml = searchQuery === ''
+                    ? `<div style="font-size: 13px; color: #555; background: #eaf2f8; padding: 8px 10px; border-radius: 4px;">พิมพ์ชื่อเมนูด้านบนเพื่อค้นหายอดขายและรายการบิลในช่วงวันที่ ${dateText}</div>`
+                    : `<div style="background: #eaf2f8; border: 1px solid #2980b9; padding: 8px 12px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 14px; font-weight: bold; color: #1f618d;">🔍 "${escapeHtml(searchQuery)}" (${dateText})</span>
+                        <span style="font-size: 14px; font-weight: bold; color: #c0392b;">ขายได้ ${searchTotalQty} รายการ | $${searchTotalRevenue}</span>
+                    </div>`;
+
+                contentBox.innerHTML = `
+                    ${searchSummaryHtml}
+                    <div style="max-height: 260px; overflow-y: auto; margin-top: 6px;">
+                        ${searchQuery === '' ? '' : (searchMatchesHtml || '<div style="font-size: 13px; color: #777; text-align: center; padding: 12px;">ไม่พบเมนูที่ตรงกับคำค้นหาในช่วงวันที่เลือก</div>')}
+                    </div>
+                `;
+            } else {
+                contentBox.innerHTML = `
+                    ${summaryHeaderHtml}
+                    <div style="font-weight: bold; font-size: 14px; color: #2c3e50; margin-top: 8px;">📜 Order Details (${dateText}):</div>
+                    <div style="max-height: 200px; overflow-y: auto; margin-top: 4px;">
+                        ${ordersHtml || '<div style="font-size: 13px; color: #777; text-align: center; padding: 10px;">No orders found for selected dates.</div>'}
+                    </div>
+                `;
+            }
         }
 
         function initFirebaseListeners() {
-            if (!window.fbDB) {
-                setTimeout(initFirebaseListeners, 200);
-                return;
-            }
+            const checkFB = setInterval(() => {
+                if (window.fbDB) {
+                    clearInterval(checkFB);
+                    
+                    let currentToday = getTodayDateKey();
 
-            const menuConfigRef = window.fbRef(window.fbDB, 'menuConfig');
-            window.fbOnValue(menuConfigRef, (snapshot) => {
-                if (!snapshot.exists()) return;
-                const cfg = snapshot.val();
-                isRemoteMenuSync = true;
-                try {
-                    if (cfg.catalog) {
-                        menuCatalog = normalizeCatalog(cfg.catalog);
-                        localStorage.setItem('pos_menu_catalog', JSON.stringify(menuCatalog));
-                        const containerBox = document.getElementById('menu-container-box');
-                        if (containerBox) {
-                            containerBox.innerHTML = renderCategoryMenuHtml(currentMode);
-                            if (currentMode === 'sunday') updateSundayRumpBadgeUI();
+                    const menuCfgRef = window.fbRef(window.fbDB, 'menuConfig');
+                    window.fbOnValue(menuCfgRef, (snapshot) => {
+                        if (snapshot.exists()) {
+                            const cfg = snapshot.val();
+                            isRemoteMenuSync = true;
+                            if (cfg.catalog) {
+                                menuCatalog = normalizeCatalog(cfg.catalog);
+                                localStorage.setItem('pos_menu_catalog', JSON.stringify(menuCatalog));
+                                const containerBox = document.getElementById('menu-container-box');
+                                if (containerBox) {
+                                    containerBox.innerHTML = renderCategoryMenuHtml(currentMode);
+                                    if (currentMode === 'sunday') updateSundayRumpBadgeUI();
+                                }
+                                if (document.getElementById('menu-manager-modal').style.display === 'flex') {
+                                    renderMenuManagerList();
+                                }
+                            }
+                            if (cfg.options) {
+                                optionsConfig = normalizeOptionsConfig(cfg.options);
+                                localStorage.setItem('pos_options_config', JSON.stringify(optionsConfig));
+                                renderOptionsPanel(currentMode);
+                                if (document.getElementById('menu-manager-modal').style.display === 'flex') {
+                                    renderOptionsManagerList();
+                                }
+                            }
+                            if (cfg.overridePin6) {
+                                overridePin6 = String(cfg.overridePin6);
+                                localStorage.setItem('pos_override_pin6', overridePin6);
+                            }
+                            isRemoteMenuSync = false;
+                        } else {
+                            window.fbSet(menuCfgRef, {
+                                catalog: menuCatalog,
+                                options: optionsConfig,
+                                overridePin6: overridePin6
+                            });
                         }
-                        if (document.getElementById('menu-manager-modal').style.display === 'flex') {
-                            renderMenuManagerList();
-                        }
-                    }
-                    if (cfg.options) {
-                        optionsConfig = normalizeOptionsConfig(cfg.options);
-                        localStorage.setItem('pos_options_config', JSON.stringify(optionsConfig));
-                        renderOptionsPanel(currentMode);
-                        if (document.getElementById('menu-manager-modal').style.display === 'flex') {
-                            renderOptionsManagerList();
-                        }
-                    }
-                    if (cfg.overridePin6 && /^\d{6}$/.test(String(cfg.overridePin6))) {
-                        overridePin6 = String(cfg.overridePin6);
-                        localStorage.setItem('pos_override_pin6', overridePin6);
-                    }
-                } finally {
-                    isRemoteMenuSync = false;
-                }
-            });
+                        updateMasterHostUI();
+                    });
 
-            const posSettingsRef = window.fbRef(window.fbDB, 'posSettings');
-            window.fbOnValue(posSettingsRef, (snapshot) => {
-                if (!snapshot.exists()) {
-                    remoteMasterHostId = null;
-                    updateMasterHostUI();
-                    return;
-                }
-                const sData = snapshot.val();
-                remoteMasterHostId = sData.masterHostId || null;
+                    const settingsRef = window.fbRef(window.fbDB, 'posSettings');
+                    window.fbOnValue(settingsRef, (snapshot) => {
+                        if (snapshot.exists()) {
+                            const s = snapshot.val();
+                            remoteMasterHostId = s.masterHostId || null;
 
-                if (remoteMasterHostId === deviceClientId) {
-                    isThisLaptopMaster = true;
-                    localStorage.setItem('pos_is_laptop_master', 'true');
-                } else if (remoteMasterHostId) {
-                    isThisLaptopMaster = false;
-                    localStorage.setItem('pos_is_laptop_master', 'false');
-                }
+                            if (remoteMasterHostId && remoteMasterHostId !== deviceClientId) {
+                                isRemoteSettingsSync = true;
+                                if (typeof s.isPassProtectionEnabled === 'boolean') {
+                                    isPassProtectionEnabled = s.isPassProtectionEnabled;
+                                    localStorage.setItem('pos_pass_protect_enabled', JSON.stringify(isPassProtectionEnabled));
+                                }
+                                if (typeof s.isServiceChargeEnabled === 'boolean') {
+                                    isServiceChargeEnabled = s.isServiceChargeEnabled;
+                                    localStorage.setItem('pos_service_charge_enabled', JSON.stringify(isServiceChargeEnabled));
+                                }
+                                if (s.serviceChargeRate !== undefined && !isNaN(Number(s.serviceChargeRate))) {
+                                    serviceChargeRate = roundMoney(s.serviceChargeRate);
+                                    localStorage.setItem('pos_service_charge_rate', String(serviceChargeRate));
+                                }
+                                if (typeof s.isDiscountEnabled === 'boolean') {
+                                    isDiscountEnabled = s.isDiscountEnabled;
+                                    localStorage.setItem('pos_discount_enabled', JSON.stringify(isDiscountEnabled));
+                                }
+                                if (s.discountRate !== undefined && !isNaN(Number(s.discountRate))) {
+                                    discountRate = roundMoney(s.discountRate);
+                                    localStorage.setItem('pos_discount_rate', String(discountRate));
+                                }
+                                if (typeof s.isPrinterEnabled === 'boolean') {
+                                    isPrinterEnabled = s.isPrinterEnabled;
+                                    localStorage.setItem('pos_printer_enabled', JSON.stringify(isPrinterEnabled));
+                                }
+                                updatePassProtectBtnUI();
+                                updateServiceChargeBtnUI();
+                                updateDiscountBtnUI();
+                                updatePrinterBtnUI();
+                                recalculateCartTotalsUI();
+                                isRemoteSettingsSync = false;
+                            }
+                        }
+                        updateMasterHostUI();
+                    });
 
-                if (remoteMasterHostId && remoteMasterHostId !== deviceClientId) {
-                    isRemoteSettingsSync = true;
-                    try {
-                        if (typeof sData.isPassProtectionEnabled === 'boolean') {
-                            isPassProtectionEnabled = sData.isPassProtectionEnabled;
-                            localStorage.setItem('pos_pass_protect_enabled', JSON.stringify(isPassProtectionEnabled));
-                            updatePassProtectBtnUI();
+                    const cartRef = window.fbRef(window.fbDB, 'liveCart');
+                    window.fbOnValue(cartRef, (snapshot) => {
+                        if (snapshot.exists()) {
+                            isRemoteUpdate = true;
+                            cart = snapshot.val() || [];
+                            updateCartUI();
+                            isRemoteUpdate = false;
+                        } else {
+                            isRemoteUpdate = true;
+                            cart = [];
+                            updateCartUI();
+                            isRemoteUpdate = false;
                         }
-                        if (typeof sData.isServiceChargeEnabled === 'boolean') {
-                            isServiceChargeEnabled = sData.isServiceChargeEnabled;
-                            localStorage.setItem('pos_service_charge_enabled', JSON.stringify(isServiceChargeEnabled));
-                        }
-                        if (typeof sData.serviceChargeRate === 'number' && !isNaN(sData.serviceChargeRate)) {
-                            serviceChargeRate = roundMoney(sData.serviceChargeRate);
-                            localStorage.setItem('pos_service_charge_rate', String(serviceChargeRate));
-                        }
-                        if (typeof sData.isDiscountEnabled === 'boolean') {
-                            isDiscountEnabled = sData.isDiscountEnabled;
-                            localStorage.setItem('pos_discount_enabled', JSON.stringify(isDiscountEnabled));
-                        }
-                        if (typeof sData.discountRate === 'number' && !isNaN(sData.discountRate)) {
-                            discountRate = roundMoney(sData.discountRate);
-                            localStorage.setItem('pos_discount_rate', String(discountRate));
-                        }
-                        if (typeof sData.isPrinterEnabled === 'boolean') {
-                            isPrinterEnabled = sData.isPrinterEnabled;
-                            localStorage.setItem('pos_printer_enabled', JSON.stringify(isPrinterEnabled));
-                            updatePrinterBtnUI();
-                        }
-                        updateServiceChargeBtnUI();
-                        updateDiscountBtnUI();
-                        recalculateCartTotalsUI();
-                    } finally {
-                        isRemoteSettingsSync = false;
-                    }
-                } else {
-                    updateMasterHostUI();
-                }
-            });
+                    });
 
-            const cartRef = window.fbRef(window.fbDB, 'liveCart');
-            window.fbOnValue(cartRef, (snapshot) => {
-                if (snapshot.exists()) {
-                    const fbCart = snapshot.val();
-                    if (Array.isArray(fbCart)) {
-                        isRemoteUpdate = true;
-                        cart = fbCart;
-                        isBulkOptionSelected = cart.some(it => it.isBulk);
-                        updatePaymentButtonsDisplay();
-                        updateCartUI();
-                        isRemoteUpdate = false;
-                    }
-                } else {
-                    isRemoteUpdate = true;
-                    cart = [];
-                    isBulkOptionSelected = false;
-                    updatePaymentButtonsDisplay();
-                    updateCartUI();
-                    isRemoteUpdate = false;
-                }
-            });
+                    const activeRef = window.fbRef(window.fbDB, 'activeOrders');
+                    window.fbOnValue(activeRef, (snapshot) => {
+                        activeKitchenOrders = [];
+                        activeKitchenKeys = [];
+                        if (snapshot.exists()) {
+                            let valObj = snapshot.val();
+                            Object.keys(valObj).forEach(key => {
+                                activeKitchenOrders.push(valObj[key]);
+                                activeKitchenKeys.push(key);
+                            });
+                        }
+                        renderActiveKitchenOrders();
+                    });
 
-            const activeRef = window.fbRef(window.fbDB, 'activeOrders');
-            window.fbOnValue(activeRef, (snapshot) => {
-                if (snapshot.exists()) {
-                    const dataObj = snapshot.val();
-                    activeKitchenKeys = Object.keys(dataObj);
-                    activeKitchenOrders = Object.values(dataObj);
-                } else {
-                    activeKitchenKeys = [];
-                    activeKitchenOrders = [];
-                }
-                renderActiveKitchenOrders();
-            });
+                    const logsTodayRef = window.fbRef(window.fbDB, 'orderLogs/' + currentToday);
+                    window.fbOnValue(logsTodayRef, (snapshot) => {
+                        let logsList = [];
+                        if (snapshot.exists()) {
+                            logsList = Object.values(snapshot.val());
+                        }
+                        allOrderLogs[currentToday] = logsList;
+                        localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
 
-            const logsTodayRef = window.fbRef(window.fbDB, 'orderLogs/' + todayKey);
-            window.fbOnValue(logsTodayRef, (snapshot) => {
-                if (snapshot.exists()) {
-                    const dayLogs = Object.values(snapshot.val());
-                    allOrderLogs[todayKey] = dayLogs;
-                    localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
-                    dailyStats = computeStatsFromRemainingOrders(dayLogs);
-                } else {
-                    allOrderLogs[todayKey] = [];
-                    localStorage.setItem('pos_all_order_logs', JSON.stringify(allOrderLogs));
-                    dailyStats = { cashCount: 0, cashTotal: 0, cardCount: 0, cardTotal: 0, bulkCount: 0, bulkTotal: 0, serviceTotal: 0, discountTotal: 0 };
-                }
-                updateDailyReportUI();
-            });
+                        let computed = computeStatsFromRemainingOrders(logsList);
+                        dailyStats = computed;
+                        updateDailyReportUI();
+                    });
 
-            const rumpTodayRef = window.fbRef(window.fbDB, 'sundayRumpCounts/' + todayKey);
-            window.fbOnValue(rumpTodayRef, (snapshot) => {
-                if (snapshot.exists()) {
-                    sundayRumpCounts[todayKey] = snapshot.val() || 0;
-                } else {
-                    sundayRumpCounts[todayKey] = 0;
+                    const rumpRef = window.fbRef(window.fbDB, 'sundayRumpCounts/' + currentToday);
+                    window.fbOnValue(rumpRef, (snapshot) => {
+                        if (snapshot.exists()) {
+                            sundayRumpCounts[currentToday] = snapshot.val() || 0;
+                        } else {
+                            sundayRumpCounts[currentToday] = 0;
+                        }
+                        localStorage.setItem('pos_sunday_rump_counts', JSON.stringify(sundayRumpCounts));
+                        updateSundayRumpBadgeUI();
+                    });
                 }
-                localStorage.setItem('pos_sunday_rump_counts', JSON.stringify(sundayRumpCounts));
-                updateSundayRumpBadgeUI();
-            });
+            }, 300);
         }
 
-        document.addEventListener('click', function() {
-            closeHamburgerMenu();
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('hamburger-menu-wrapper');
+            const dd = document.getElementById('hamburger-dropdown');
+            if (wrapper && dd && dd.classList.contains('open') && !wrapper.contains(event.target)) {
+                dd.classList.remove('open');
+            }
         });
 
-        window.onload = function() {
-            updateClock();
-            updatePassProtectBtnUI();
-            updatePrinterBtnUI();
-            updateServiceChargeBtnUI();
-            updateDiscountBtnUI();
-            updateBackdateBannerUI();
-            switchCategory('lunch');
-            updateDailyReportUI();
-            updatePaymentButtonsDisplay();
-            updateMasterHostUI();
-            initFirebaseListeners();
-        };
+        updateClock();
+        updatePassProtectBtnUI();
+        updateServiceChargeBtnUI();
+        updateDiscountBtnUI();
+        updatePrinterBtnUI();
+        updateMasterHostUI();
+        switchCategory('lunch');
+        updateDailyReportUI();
+        initFirebaseListeners();
     </script>
 </body>
 </html>
